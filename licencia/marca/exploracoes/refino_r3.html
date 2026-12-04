@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../fonts/fonts3.css"><link rel="stylesheet" href="../fonts/fonts2.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,sans-serif;background:#ECEEF1;color:#1b2430;padding:40px;width:1600px}
+h1{font-size:30px;font-weight:800;margin-bottom:6px;letter-spacing:-.01em}
+.sub{color:#5b6573;font-size:15px;margin-bottom:26px}
+section{background:#fff;border-radius:20px;padding:26px 30px;margin-bottom:26px}
+section h2{font-size:24px;font-weight:800;margin-bottom:4px}
+section .lead{font-size:14px;color:#4a5462;margin-bottom:18px}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.1em;color:#8a94a3;margin:18px 0 10px;text-transform:uppercase}
+.syms{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sym{border-radius:14px;padding:20px;display:flex;gap:22px;align-items:center}
+.sym .big svg{width:110px;height:110px;display:block}
+.sym .tx{font-size:13px;line-height:1.4}
+.sym .tx b{display:block;font-size:16px;margin-bottom:4px}
+.sym .mini{display:flex;gap:10px;align-items:center;margin-top:10px}
+.locks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lock{border-radius:14px;padding:30px 30px;display:flex;align-items:center;justify-content:center;gap:18px;min-height:170px;position:relative}
+.lock .tag{position:absolute;left:14px;top:12px;font-size:11.5px;font-weight:600;opacity:.6}
+.lock svg{width:80px;height:80px;flex:none}
+.name{line-height:1;white-space:nowrap}
+.ini{font-family:Inter;font-weight:500;font-size:12.5px;margin-top:8px;opacity:.75;text-align:right;letter-spacing:.02em}
+.ini b{font-weight:800}
+.dot{position:relative;display:inline-block}
+.dot i{position:absolute;left:50%;transform:translateX(-50%);background:var(--a1)}
+.apps{display:grid;grid-template-columns:1.55fr .8fr .9fr;gap:14px;align-items:stretch}
+.slide{aspect-ratio:16/9;border-radius:12px;padding:30px 34px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.slide .h{font-size:40px;line-height:1.05;max-width:80%}
+.slide .k{font-size:12px;letter-spacing:.14em;font-weight:600;margin-bottom:12px}
+.phone{border-radius:28px;border:8px solid #111;overflow:hidden;background:#F4F6F9;display:flex;flex-direction:column}
+.phone .bar{padding:16px 14px;display:flex;align-items:center;gap:8px}
+.phone .bar svg{width:26px;height:26px}
+.phone .row{margin:7px 12px;background:#fff;border-radius:10px;padding:10px;font-size:11.5px;display:flex;align-items:center;gap:8px}
+.phone .st{width:9px;height:9px;border-radius:50%;flex:none}
+.icons{background:#F5F6F8;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.app{width:96px;height:96px;border-radius:23px;display:flex;align-items:center;justify-content:center}
+.app svg{width:64px;height:64px}
+.tab{background:#fff;border-radius:8px 8px 0 0;padding:7px 12px;font-size:11.5px;display:flex;gap:7px;align-items:center;box-shadow:0 1px 0 #0001}
+.pal{display:flex;gap:6px;margin-top:4px}
+.pal div{font-size:10.5px;color:#4a5462}
+.pal span{display:block;width:54px;height:34px;border-radius:8px;margin-bottom:4px;border:1px solid #0001}
+</style></head><body>
+<h1>licencia — refinamento dos conceitos 1 e 3 · rodada 3</h1>
+<div class="sub">Para cada conceito: variações do símbolo, duas opções de tipografia e a marca aplicada (slide, app, ícone e aba do navegador).</div>
+<div id="root"></div>
+<script>
+const S={
+c1a:(c)=>`<svg viewBox="0 0 100 100"><g fill="none" stroke="${c.fg}" stroke-width="9.5" stroke-linecap="round"><path d="M10 24 C38 24 42 50 66 50"/><path d="M10 76 C38 76 42 50 66 50"/><path d="M10 50 H66"/></g><circle cx="79" cy="50" r="12.5" fill="${c.a1}"/></svg>`,
+c1b:(c)=>`<svg viewBox="0 0 100 100"><g fill="none" stroke-width="9.5" stroke-linecap="round"><path d="M10 24 C38 24 42 50 66 50" stroke="${c.a2}"/><path d="M10 76 C38 76 42 50 66 50" stroke="${c.a3}"/><path d="M10 50 H66" stroke="${c.fg}"/></g><circle cx="79" cy="50" r="12.5" fill="${c.a1}"/></svg>`,
+c1c:(c)=>`<svg viewBox="0 0 100 100"><g fill="none" stroke="${c.fg}" stroke-width="8" stroke-linecap="round"><path d="M8 28 C26 30 38 52 46 70"/><path d="M8 50 C24 50 38 60 46 70"/><path d="M8 72 C22 72 36 71 46 70"/></g><path d="M46 70 L90 22" fill="none" stroke="${c.a1}" stroke-width="10" stroke-linecap="round"/></svg>`,
+c3a:(c)=>grid(c,3,['1,0','2,1','1,2','0,2'],'sq'),
+c3b:(c)=>grid(c,3,['1,0','2,1','1,2','0,2'],'ci'),
+c3c:(c)=>grid(c,4,['2,0','3,1','2,2','1,3','0,3'].slice(0,4).concat(['2,1'].slice(0,0)),'sq4'),
+};
+function grid(c,n,on,mode){const g=n==3?29:22,s=n==3?25:18.5,o=n==3?9:8;let r='';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=`${y},${x}`,L=on.includes(k),X=o+x*g,Y=o+y*g;
+  const fill=L?c.a1:'none',st=L?'none':c.fg;
+  if(mode==='ci')r+=`<circle cx="${X+s/2}" cy="${Y+s/2}" r="${L?s/2:s/2-2}" fill="${L?c.a1:c.fg}" ${L?'':'opacity=".22"'}/>`;
+  else r+=`<rect x="${X+(L?0:1.5)}" y="${Y+(L?0:1.5)}" width="${s-(L?0:3)}" height="${s-(L?0:3)}" rx="${n==3?6:4.5}" fill="${fill}" stroke="${st}" stroke-width="${L?0:3}" ${L?'':'stroke-opacity=".35"'}/>`;}
+ return `<svg viewBox="0 0 100 100">${r}</svg>`}
+const sz=(svg,n)=>svg.replace('<svg',`<svg width="${n}" height="${n}"`);
+const P1={dark:{bg:'#0B1B33',fg:'#FFFFFF',a1:'#3DDC97',a2:'#5B8CFF',a3:'#8FA3BF'},light:{bg:'#F3F6FA',fg:'#0B1B33',a1:'#16B77A',a2:'#2F6BFF',a3:'#8FA3BF'}};
+const P3={dark:{bg:'#111418',fg:'#FFFFFF',a1:'#C6F432'},light:{bg:'#F2F4F1',fg:'#111418',a1:'#86B800'}};
+const C=[
+ {id:1,n:'Conceito 1 · Convergência',lead:'Muitos caminhos (50 portais, dezenas de atores) que viram um só. Refinei pesos e curvas e testei duas leituras novas: as cores mostrando a diversidade que converge, e a convergência que termina num check.',P:P1,
+  syms:[['c1a','1a · Ponto','Versão limpa: três linhas iguais chegando a um ponto. A mais simples e escalável.'],
+        ['c1b','1b · Diversidade','Cada linha com um tom: atores diferentes, um só destino.'],
+        ['c1c','1c · Convergência que aprova','As linhas se juntam e sobem como um check: muitos caminhos, um "aprovado".']],
+  fonts:[{t:'Space Grotesk Bold',css:"font-family:'Space Grotesk';font-weight:700;font-size:64px;letter-spacing:-.045em",dots:false},
+         {t:'Geist Bold, com o pingo dos "i" em verde',css:"font-family:Geist;font-weight:700;font-size:64px;letter-spacing:-.045em",dots:'round'}],
+  pal:[['#0B1B33','azul-noite'],['#3DDC97','verde-menta'],['#2F6BFF','azul-elétrico'],['#8FA3BF','cinza-aço'],['#F3F6FA','névoa']],main:'c1a'},
+ {id:3,n:'Conceito 3 · Dado estruturado',lead:'O documento que nasce digital: dados organizados que um software confere. Refinei a grade (células apagadas agora em contorno) e testei pontos e uma grade mais fina.',P:P3,
+  syms:[['c3a','3a · Grade','Quadrados em contorno, check aceso em verde-limão. Mais nítido em tamanho pequeno.'],
+        ['c3b','3b · Pontos','A mesma ideia em pontos: mais leve e amigável, lembra uma tela de LED.'],
+        ['c3c','3c · Grade fina','Grade 4×4: mais "dado", com um check em diagonal.']],
+  fonts:[{t:'Lexend SemiBold',css:"font-family:Lexend;font-weight:600;font-size:62px;letter-spacing:-.035em",dots:false},
+         {t:'Geist Mono SemiBold, com o pingo dos "i" em quadrado verde-limão',css:"font-family:'Geist Mono';font-weight:600;font-size:56px;letter-spacing:-.06em",dots:'sq'}],
+  pal:[['#111418','grafite'],['#C6F432','verde-limão'],['#86B800','limão p/ fundo claro'],['#5B6472','cinza'],['#F2F4F1','gelo']],main:'c3a'},
+];
+const word=(f,c)=>{const t=f.dots?`l<span class="dot">ı<i style="${f.dots=='round'?'top:.02em;width:.19em;height:.19em;border-radius:50%':'top:.0em;width:.2em;height:.2em;border-radius:.04em'}"></i></span>cenc<span class="dot">ı<i style="${f.dots=='round'?'top:.02em;width:.19em;height:.19em;border-radius:50%':'top:.0em;width:.2em;height:.2em;border-radius:.04em'}"></i></span>a`:'licencia';
+ return `<div><div class="name" style="${f.css};color:${c.fg};--a1:${c.a1}">${t}</div><div class="ini" style="color:${c.fg}">uma iniciativa <b>CAIXA</b></div></div>`};
+document.getElementById('root').innerHTML=C.map(k=>{const D=k.P.dark,L=k.P.light,m=S[k.main];
+return `<section><h2>${k.n}</h2><div class="lead">${k.lead}</div>
+<div class="lbl">Símbolo</div><div class="syms">${k.syms.map(([s,t,d])=>`<div class="sym" style="background:${L.bg}"><div class="big" style="background:${D.bg};border-radius:22px;padding:8px">${S[s](D)}</div><div class="tx"><b>${t}</b>${d}<div class="mini">${[40,28,18].map(n=>sz(S[s](L),n)).join('')}</div></div></div>`).join('')}</div>
+<div class="lbl">Tipografia (com o símbolo ${k.main.slice(1)})</div><div class="locks">${k.fonts.map(f=>`<div class="lock" style="background:${D.bg}"><span class="tag" style="color:#fff">${f.t}</span>${m(D)}${word(f,D)}</div>`).join('')}
+${k.fonts.map(f=>`<div class="lock" style="background:${L.bg}">${m(L)}${word(f,L)}</div>`).join('')}</div>
+<div class="lbl">Aplicações</div><div class="apps">
+ <div class="slide" style="background:${D.bg};color:#fff"><div style="display:flex;align-items:center;gap:10px">${sz(m(D),34)}<span style="${k.fonts[0].css};font-size:26px;color:#fff">licencia</span></div>
+  <div><div class="k" style="color:${D.a1}">O PROBLEMA</div><div class="h" style="${k.fonts[0].css};font-size:42px;letter-spacing:-.03em">5.570 municípios.<br>5.570 regras.<br><span style="color:${D.a1}">Uma só plataforma.</span></div></div></div>
+ <div class="phone"><div class="bar" style="background:${D.bg}">${m(D)}<span style="${k.fonts[0].css};font-size:20px;color:#fff">licencia</span></div>
+  <div style="font-size:12px;font-weight:700;margin:12px 14px 2px;color:#1b2430">Minhas obras · 50 cidades</div>
+  ${[['Residencial Ipê · Brasília','Em análise · Urbanismo',D.a1],['Torre Jardins · Goiânia','Exigência · prazo 5 dias','#FF8A3D'],['Vila Cerrado · Anápolis','Alvará emitido',D.a1],['Solar do Lago · Valparaíso','Bombeiros + Meio Ambiente',L.fg]].map(([a,b,cc])=>`<div class="row"><span class="st" style="background:${cc}"></span><div><b>${a}</b><br><span style="color:#667">${b}</span></div></div>`).join('')}</div>
+ <div class="icons"><div class="app" style="background:${D.bg}">${m(D)}</div><div class="tab">${sz(m(L),16)} Licencia · Minhas obras</div>
+  <div class="pal">${k.pal.map(([h,n])=>`<div><span style="background:${h}"></span>${n}<br>${h}</div>`).join('')}</div></div>
+</div></section>`}).join('');
+</script></body></html>

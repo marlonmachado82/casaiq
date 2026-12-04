@@ -1,0 +1,23 @@
+Licencia: logo (conceito 3a, "Dado estruturado")
+
+Símbolo: grade 3x3; o check aceso em limão, as demais células em contorno.
+Fonte do nome: Lexend 600 (já convertida em curvas nos SVGs; não precisa instalar).
+
+Cores
+  Grafite  #111418   fundo escuro / texto em fundo claro
+  Limão    #C6F432   check em fundo escuro
+  Limão escuro #86B800  check em fundo claro (contraste)
+  Gelo     #F2F4F1   fundo claro
+  Alerta   #FF8A3D   uso pontual (exigência, atraso)
+
+Qual usar
+  horizontal_*                 versão principal (slides, documentos, vídeo)
+  horizontal_sem-iniciativa_*  quando "uma iniciativa CAIXA" já aparece em outro lugar
+  vertical_*                   espaços quadrados ou estreitos
+  simbolo_*                    avatar, selo, marca-d'água
+  nome_*                       só o nome
+  icone-app                    favicon / ícone do protótipo (32, 180, 512 px)
+  com-fundo-*                  já com o fundo aplicado
+
+  fundo-escuro = para aplicar sobre fundo escuro; fundo-claro = sobre fundo claro.
+  SVG para tudo que aceitar vetor (PowerPoint, Figma, web); PNG transparente para o resto.

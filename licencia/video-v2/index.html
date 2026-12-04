@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<!-- Licencia · vídeo v2 (dinâmico). Motor: HyperFrames (GSAP). Estilo: Herk Edit Kit
+     (fundo escuro, chão em perspectiva, tipografia cinética, transições com rastro de luz).
+     Os tempos vêm das pausas da narração (assets/narracao_v3.mp3, 293,16 s). -->
+<script src="assets/gsap.min.js"></script>
+<script src="assets/brand.js"></script>
+<style>
+@font-face{font-family:'Lexend';font-weight:400;src:url('assets/fonts/Lexend-400-latin-3.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Lexend';font-weight:400;src:url('assets/fonts/Lexend-400-latin-ext-3.woff2') format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Lexend';font-weight:600;src:url('assets/fonts/Lexend-600-latin-3.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Lexend';font-weight:600;src:url('assets/fonts/Lexend-600-latin-ext-3.woff2') format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Geist Mono';font-weight:600;src:url('assets/fonts/GeistMono-600-latin-3.woff2') format('woff2')}
+:root{--lime:#C6F432;--org:#FF8A3D;--ink:#F2F4F1;--gray:#8C96A3;--card:#14181D;--line:#262C34}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#07090B}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Lexend,sans-serif;color:var(--ink)}
+.layer{position:absolute;inset:0;pointer-events:none}
+/* chão em perspectiva */
+.floorwrap{position:absolute;inset:0;perspective:900px;perspective-origin:50% 38%;overflow:hidden}
+.floor{position:absolute;left:-1500px;width:4920px;top:540px;height:2600px;transform-origin:50% 0;transform:rotateX(74deg);
+ background-size:120px 120px}
+#floorO{background-image:linear-gradient(rgba(255,138,61,.26) 2px,transparent 2px),linear-gradient(90deg,rgba(255,138,61,.26) 2px,transparent 2px)}
+#floorL{background-image:linear-gradient(rgba(198,244,50,.30) 2px,transparent 2px),linear-gradient(90deg,rgba(198,244,50,.30) 2px,transparent 2px);opacity:0}
+.horizon{position:absolute;left:0;right:0;top:380px;height:420px;background:linear-gradient(#07090B 0%,rgba(7,9,11,.0) 100%)}
+#paper{background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:60px 60px;
+ -webkit-mask-image:linear-gradient(#000 0%,transparent 55%);mask-image:linear-gradient(#000 0%,transparent 55%)}
+#vig{background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.78) 100%)}
+#grain{opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+/* cenas */
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden}
+.cam{position:absolute;inset:0;transform-origin:50% 50%}
+.abs{position:absolute}
+.full{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.o{color:var(--org)} .l{color:var(--lime)} .g{color:var(--gray)}
+.kick{font-family:'Geist Mono',monospace;font-weight:600;font-size:24px;letter-spacing:.22em;text-transform:uppercase;color:var(--org)}
+.kick.l{color:var(--lime)}
+.big{font-weight:600;font-size:128px;line-height:1.0;letter-spacing:-.045em}
+.mid{font-weight:600;font-size:84px;line-height:1.04;letter-spacing:-.035em}
+.sm{font-weight:400;font-size:38px;line-height:1.3;color:#C3CAD2}
+.huge{font-weight:600;font-size:330px;line-height:.86;letter-spacing:-.065em}
+.w{display:inline-block;will-change:transform,opacity,filter}
+.src{position:absolute;left:140px;bottom:64px;font-family:'Geist Mono',monospace;font-weight:600;font-size:17px;letter-spacing:.04em;color:#6E7884;opacity:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:14px 26px;font-size:30px;font-weight:600}
+.node{position:absolute;width:270px;height:96px;display:flex;align-items:center;gap:14px;padding:0 20px;font-size:23px;line-height:1.15;font-weight:600}
+.node svg{width:40px;height:40px;flex:none}
+.win{position:absolute;width:260px;height:164px;border-radius:12px;background:#F2F4F1;color:#111418;overflow:hidden;box-shadow:0 14px 40px #000a}
+.win .tb{height:28px;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:11px;color:#fff;font-family:'Geist Mono',monospace}
+.win .tb i{width:8px;height:8px;border-radius:50%;background:#fff8;display:inline-block}
+.win .bd{padding:12px 14px;font-size:13px}
+.win .f{height:15px;border-radius:5px;background:#DADFD8;margin-top:8px}
+.win .b{height:20px;width:80px;border-radius:6px;margin-top:10px}
+.row{display:flex;align-items:center;gap:18px}
+.strike{position:absolute;left:-4%;top:52%;height:10px;width:108%;background:var(--org);border-radius:5px;transform-origin:0 50%;transform:scaleX(0)}
+#streak{position:absolute;top:-10%;height:120%;width:520px;left:0;opacity:0;
+ background:linear-gradient(90deg,transparent 0%,rgba(198,244,50,.0) 20%,rgba(198,244,50,.55) 44%,#ffffff 50%,rgba(198,244,50,.55) 56%,transparent 80%);
+ filter:blur(18px);mix-blend-mode:screen}
+#flood{position:absolute;inset:0;background:var(--lime);clip-path:circle(0% at 50% 50%)}
+#hud{position:absolute;left:140px;top:64px;right:140px;display:flex;justify-content:space-between;align-items:center;opacity:0}
+#hud .lbl{font-family:'Geist Mono',monospace;font-weight:600;font-size:18px;letter-spacing:.2em;color:#7E8894;text-transform:uppercase}
+#prog{position:absolute;left:0;bottom:0;height:6px;width:1920px;background:var(--lime);transform-origin:0 50%;transform:scaleX(0);opacity:.85}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="293.16" data-width="1920" data-height="1080">
+  <div class="layer" id="bg" style="background:#07090B"></div>
+  <div class="layer floorwrap"><div class="floor" id="floorO"></div><div class="floor" id="floorL"></div><div class="horizon"></div></div>
+  <div class="layer" id="paper"></div>
+  <div class="layer" id="scenes"></div>
+  <div class="layer" id="fx"><div id="flood"></div><div id="streak"></div></div>
+  <div class="layer" id="vig"></div>
+  <div class="layer" id="grain"></div>
+  <div class="layer"><div id="hud"><div id="hudLogo"></div><div class="lbl" id="hudLbl"></div></div><div id="prog"></div></div>
+
+  <audio id="narr" class="clip" data-start="0" data-track-index="0" data-volume="1" src="assets/narracao_v3.mp3"></audio>
+<!--SFX:BEGIN-->
+  <audio id="sfx001" class="clip" data-start="2.60" data-duration="0.37" data-track-index="1" data-volume="0.35" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx002" class="clip" data-start="3.97" data-duration="0.37" data-track-index="1" data-volume="0.35" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx003" class="clip" data-start="5.60" data-duration="0.72" data-track-index="1" data-volume="0.4" src="assets/sfx/pop.mp3"></audio>
+  <audio id="sfx004" class="clip" data-start="8.25" data-duration="1.32" data-track-index="1" data-volume="0.35" src="assets/sfx/ping.mp3"></audio>
+  <audio id="sfx005" class="clip" data-start="12.65" data-duration="0.57" data-track-index="1" data-volume="0.55" src="assets/sfx/whoosh-short.mp3"></audio>
+  <audio id="sfx006" class="clip" data-start="15.90" data-duration="0.37" data-track-index="1" data-volume="0.4" src="assets/sfx/click.mp3"></audio>
+  <audio id="sfx007" class="clip" data-start="17.40" data-duration="0.37" data-track-index="1" data-volume="0.4" src="assets/sfx/click.mp3"></audio>
+  <audio id="sfx008" class="clip" data-start="18.00" data-duration="0.57" data-track-index="1" data-volume="0.6" src="assets/sfx/whoosh.mp3"></audio>
+  <audio id="sfx009" class="clip" data-start="22.60" data-duration="0.72" data-track-index="1" data-volume="0.4" src="assets/sfx/pop.mp3"></audio>
+  <audio id="sfx010" class="clip" data-start="31.40" data-duration="0.72" data-track-index="1" data-volume="0.45" src="assets/sfx/pop.mp3"></audio>
+  <audio id="sfx011" class="clip" data-start="34.20" data-duration="0.37" data-track-index="1" data-volume="0.35" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx012" class="clip" data-start="36.40" data-duration="3.1" data-track-index="1" data-volume="0.3" src="assets/sfx/glitch-3.mp3"></audio>
+  <audio id="sfx013" class="clip" data-start="38.70" data-duration="0.37" data-track-index="2" data-volume="0.35" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx014" class="clip" data-start="41.20" data-duration="0.37" data-track-index="1" data-volume="0.3" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx015" class="clip" data-start="42.10" data-duration="0.37" data-track-index="1" data-volume="0.3" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx016" class="clip" data-start="43.00" data-duration="0.37" data-track-index="1" data-volume="0.3" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx017" class="clip" data-start="44.90" data-duration="0.57" data-track-index="1" data-volume="0.6" src="assets/sfx/whoosh-short.mp3"></audio>
+  <audio id="sfx018" class="clip" data-start="49.10" data-duration="0.37" data-track-index="1" data-volume="0.22" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx019" class="clip" data-start="50.70" data-duration="0.37" data-track-index="1" data-volume="0.22" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx020" class="clip" data-start="52.80" data-duration="0.37" data-track-index="1" data-volume="0.22" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx021" class="clip" data-start="54.40" data-duration="0.37" data-track-index="1" data-volume="0.22" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx022" class="clip" data-start="57.60" data-duration="0.37" data-track-index="1" data-volume="0.22" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx023" class="clip" data-start="59.45" data-duration="0.37" data-track-index="1" data-volume="0.22" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx024" class="clip" data-start="61.45" data-duration="0.37" data-track-index="1" data-volume="0.22" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx025" class="clip" data-start="63.50" data-duration="0.37" data-track-index="1" data-volume="0.22" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx026" class="clip" data-start="65.00" data-duration="0.37" data-track-index="1" data-volume="0.22" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx027" class="clip" data-start="67.60" data-duration="0.37" data-track-index="1" data-volume="0.22" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx028" class="clip" data-start="68.90" data-duration="0.37" data-track-index="1" data-volume="0.22" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx029" class="clip" data-start="71.80" data-duration="0.37" data-track-index="1" data-volume="0.22" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx030" class="clip" data-start="72.40" data-duration="0.37" data-track-index="1" data-volume="0.22" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx031" class="clip" data-start="77.55" data-duration="3.1" data-track-index="1" data-volume="0.35" src="assets/sfx/glitch-3.mp3"></audio>
+  <audio id="sfx032" class="clip" data-start="79.30" data-duration="0.57" data-track-index="2" data-volume="0.6" src="assets/sfx/whoosh.mp3"></audio>
+  <audio id="sfx033" class="clip" data-start="82.30" data-duration="0.72" data-track-index="1" data-volume="0.4" src="assets/sfx/pop.mp3"></audio>
+  <audio id="sfx034" class="clip" data-start="83.10" data-duration="0.57" data-track-index="1" data-volume="0.4" src="assets/sfx/whoosh-short.mp3"></audio>
+  <audio id="sfx035" class="clip" data-start="88.35" data-duration="2.64" data-track-index="1" data-volume="0.3" src="assets/sfx/glitch-1.mp3"></audio>
+  <audio id="sfx036" class="clip" data-start="90.60" data-duration="1.5" data-track-index="2" data-volume="0.3" src="assets/sfx/typing.mp3"></audio>
+  <audio id="sfx037" class="clip" data-start="93.60" data-duration="1.5" data-track-index="1" data-volume="0.3" src="assets/sfx/typing.mp3"></audio>
+  <audio id="sfx038" class="clip" data-start="94.60" data-duration="0.72" data-track-index="2" data-volume="0.35" src="assets/sfx/pop.mp3"></audio>
+  <audio id="sfx039" class="clip" data-start="96.60" data-duration="1.5" data-track-index="1" data-volume="0.3" src="assets/sfx/typing.mp3"></audio>
+  <audio id="sfx040" class="clip" data-start="97.60" data-duration="0.72" data-track-index="2" data-volume="0.35" src="assets/sfx/pop.mp3"></audio>
+  <audio id="sfx041" class="clip" data-start="105.40" data-duration="1.62" data-track-index="1" data-volume="0.3" src="assets/sfx/error.mp3"></audio>
+  <audio id="sfx042" class="clip" data-start="110.60" data-duration="1.62" data-track-index="1" data-volume="0.35" src="assets/sfx/error.mp3"></audio>
+  <audio id="sfx043" class="clip" data-start="114.20" data-duration="1.32" data-track-index="1" data-volume="0.35" src="assets/sfx/ping.mp3"></audio>
+  <audio id="sfx044" class="clip" data-start="119.60" data-duration="1.32" data-track-index="1" data-volume="0.35" src="assets/sfx/ping.mp3"></audio>
+  <audio id="sfx045" class="clip" data-start="127.80" data-duration="0.57" data-track-index="1" data-volume="0.3" src="assets/sfx/whoosh-short.mp3"></audio>
+  <audio id="sfx046" class="clip" data-start="130.80" data-duration="0.57" data-track-index="1" data-volume="0.35" src="assets/sfx/whoosh-short.mp3"></audio>
+  <audio id="sfx047" class="clip" data-start="137.50" data-duration="0.57" data-track-index="1" data-volume="0.6" src="assets/sfx/whoosh.mp3"></audio>
+  <audio id="sfx048" class="clip" data-start="139.60" data-duration="1.32" data-track-index="1" data-volume="0.35" src="assets/sfx/ping.mp3"></audio>
+  <audio id="sfx049" class="clip" data-start="149.60" data-duration="0.72" data-track-index="1" data-volume="0.3" src="assets/sfx/pop.mp3"></audio>
+  <audio id="sfx050" class="clip" data-start="155.60" data-duration="1.32" data-track-index="1" data-volume="0.35" src="assets/sfx/ping.mp3"></audio>
+  <audio id="sfx051" class="clip" data-start="159.90" data-duration="0.72" data-track-index="1" data-volume="0.35" src="assets/sfx/pop.mp3"></audio>
+  <audio id="sfx052" class="clip" data-start="164.20" data-duration="0.37" data-track-index="1" data-volume="0.3" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx053" class="clip" data-start="173.50" data-duration="0.57" data-track-index="1" data-volume="0.3" src="assets/sfx/whoosh-short.mp3"></audio>
+  <audio id="sfx054" class="clip" data-start="176.20" data-duration="0.57" data-track-index="1" data-volume="0.45" src="assets/sfx/whoosh-short.mp3"></audio>
+  <audio id="sfx055" class="clip" data-start="180.90" data-duration="2.5" data-track-index="1" data-volume="0.3" src="assets/sfx/chime.mp3"></audio>
+  <audio id="sfx056" class="clip" data-start="181.77" data-duration="10.03" data-track-index="2" data-volume="0.32" src="assets/sfx/riser.mp3"></audio>
+  <audio id="sfx057" class="clip" data-start="188.55" data-duration="0.57" data-track-index="1" data-volume="0.5" src="assets/sfx/whoosh-short.mp3"></audio>
+  <audio id="sfx058" class="clip" data-start="191.80" data-duration="2.12" data-track-index="1" data-volume="0.7" src="assets/sfx/impact-bass-1.mp3"></audio>
+  <audio id="sfx059" class="clip" data-start="193.90" data-duration="0.57" data-track-index="2" data-volume="0.55" src="assets/sfx/whoosh.mp3"></audio>
+  <audio id="sfx060" class="clip" data-start="195.60" data-duration="0.57" data-track-index="1" data-volume="0.45" src="assets/sfx/whoosh-short.mp3"></audio>
+  <audio id="sfx061" class="clip" data-start="196.60" data-duration="0.72" data-track-index="1" data-volume="0.4" src="assets/sfx/pop.mp3"></audio>
+  <audio id="sfx062" class="clip" data-start="204.60" data-duration="0.37" data-track-index="1" data-volume="0.3" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx063" class="clip" data-start="209.10" data-duration="1.8" data-track-index="1" data-volume="0.3" src="assets/sfx/sparkle.mp3"></audio>
+  <audio id="sfx064" class="clip" data-start="216.60" data-duration="0.57" data-track-index="1" data-volume="0.3" src="assets/sfx/whoosh-short.mp3"></audio>
+  <audio id="sfx065" class="clip" data-start="220.00" data-duration="0.72" data-track-index="1" data-volume="0.35" src="assets/sfx/pop.mp3"></audio>
+  <audio id="sfx066" class="clip" data-start="225.30" data-duration="3.1" data-track-index="1" data-volume="0.25" src="assets/sfx/glitch-3.mp3"></audio>
+  <audio id="sfx067" class="clip" data-start="231.10" data-duration="0.37" data-track-index="1" data-volume="0.3" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx068" class="clip" data-start="231.80" data-duration="0.37" data-track-index="1" data-volume="0.3" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx069" class="clip" data-start="232.50" data-duration="0.37" data-track-index="1" data-volume="0.3" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx070" class="clip" data-start="234.60" data-duration="0.72" data-track-index="1" data-volume="0.3" src="assets/sfx/pop.mp3"></audio>
+  <audio id="sfx071" class="clip" data-start="238.70" data-duration="0.72" data-track-index="1" data-volume="0.35" src="assets/sfx/pop.mp3"></audio>
+  <audio id="sfx072" class="clip" data-start="246.80" data-duration="0.37" data-track-index="1" data-volume="0.35" src="assets/sfx/click.mp3"></audio>
+  <audio id="sfx073" class="clip" data-start="247.50" data-duration="0.37" data-track-index="1" data-volume="0.35" src="assets/sfx/click.mp3"></audio>
+  <audio id="sfx074" class="clip" data-start="248.20" data-duration="2.46" data-track-index="1" data-volume="0.3" src="assets/sfx/notification.mp3"></audio>
+  <audio id="sfx075" class="clip" data-start="251.60" data-duration="0.57" data-track-index="1" data-volume="0.6" src="assets/sfx/whoosh.mp3"></audio>
+  <audio id="sfx076" class="clip" data-start="252.60" data-duration="1.32" data-track-index="1" data-volume="0.35" src="assets/sfx/ping.mp3"></audio>
+  <audio id="sfx077" class="clip" data-start="258.20" data-duration="0.57" data-track-index="1" data-volume="0.3" src="assets/sfx/whoosh-short.mp3"></audio>
+  <audio id="sfx078" class="clip" data-start="260.20" data-duration="0.72" data-track-index="1" data-volume="0.4" src="assets/sfx/pop.mp3"></audio>
+  <audio id="sfx079" class="clip" data-start="264.00" data-duration="0.57" data-track-index="1" data-volume="0.35" src="assets/sfx/whoosh-short.mp3"></audio>
+  <audio id="sfx080" class="clip" data-start="266.30" data-duration="1.8" data-track-index="1" data-volume="0.3" src="assets/sfx/sparkle.mp3"></audio>
+  <audio id="sfx081" class="clip" data-start="274.70" data-duration="0.57" data-track-index="1" data-volume="0.55" src="assets/sfx/whoosh.mp3"></audio>
+  <audio id="sfx082" class="clip" data-start="280.00" data-duration="0.37" data-track-index="1" data-volume="0.3" src="assets/sfx/click-soft.mp3"></audio>
+  <audio id="sfx083" class="clip" data-start="285.10" data-duration="1.8" data-track-index="1" data-volume="0.45" src="assets/sfx/sparkle.mp3"></audio>
+  <audio id="sfx084" class="clip" data-start="290.15" data-duration="2.5" data-track-index="1" data-volume="0.35" src="assets/sfx/chime.mp3"></audio>
+<!--SFX:END-->
+</div>
+<script>
+// ================= utilidades =================
+const T = 293.16;
+const C = BRAND.cores;
+const tl = gsap.timeline({ paused: true });
+const scenesEl = document.getElementById('scenes');
+const $ = h => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
+const fmt = (n, dec = 0) => n.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const IR = { immediateRender: false };
+// Cada tween só aplica seu estado inicial quando começa (immediateRender:false), para várias
+// animações poderem dividir o mesmo elemento. O primeiro estado declarado de cada propriedade
+// vira o estado de repouso do elemento, aplicado já na montagem.
+const _seen = new Map();
+const _fromTo = tl.fromTo.bind(tl);
+tl.fromTo = (targets, from, to, pos) => {
+  const els = gsap.utils.toArray(targets);
+  Object.keys(from).forEach(k => {
+    const need = els.filter(e => { let m = _seen.get(e); if (!m) _seen.set(e, m = new Set()); if (m.has(k)) return false; m.add(k); return true; });
+    if (need.length) gsap.set(need, { [k]: from[k] });
+  });
+  return _fromTo(targets, from, to, pos);
+};
+// declara o estado de repouso explicitamente (quando o primeiro tween parte de um estado visível)
+function rest(targets, props) { gsap.utils.toArray(targets).forEach(e => { let m = _seen.get(e); if (!m) _seen.set(e, m = new Set()); Object.keys(props).forEach(k => m.add(k)); }); gsap.set(targets, props); }
+
+// ícones (24×24, traço)
+const I = (p, c = 'currentColor', s) => `<svg viewBox="0 0 24 24"${s ? ` width="${s}" height="${s}"` : ''} fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC = {
+ predio:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M11 21v-3h2v3"/>',
+ incorp:'<path d="M3 21h18M5 21V8l6-4v17M11 9h8v12M14 12h2M14 16h2M7 10h1M7 14h1"/>',
+ lapis:'<path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/>',
+ capacete:'<path d="M4 17h16M5 17a7 7 0 0114 0M10 10V7h4v3M12 5v2"/>',
+ maleta:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',
+ carimbo:'<path d="M9 3h6v6l3 3H6l3-3zM5 15h14v3H5zM7 21h10"/>',
+ mapa:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
+ folha:'<path d="M5 19c0-9 6-14 14-14 0 8-5 14-14 14zM5 19l7-7"/>',
+ fogo:'<path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
+ gota:'<path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/>',
+ coluna:'<path d="M3 9l9-5 9 5M5 9v9M9 9v9M15 9v9M19 9v9M3 20h18"/>',
+ semaforo:'<rect x="8" y="3" width="8" height="17" rx="3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="12" cy="11.5" r="1.3"/><circle cx="12" cy="15.5" r="1.3"/>',
+ pergaminho:'<path d="M7 4h11v14a2 2 0 01-2 2H6a2 2 0 01-2-2v-2h12M7 4a2 2 0 00-2 2v10M10 8h5M10 12h5"/>',
+ banco:'<path d="M3 9l9-5 9 5H3zM5 10v7M10 10v7M14 10v7M19 10v7M3 20h18"/>',
+ doc:'<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>',
+ check:'<path d="M5 12l5 5 9-10"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ alerta:'<path d="M12 4l9 16H3zM12 10v4M12 17v.5"/>',
+ monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>',
+ api:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+ casa:'<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>',
+};
+
+// quebra o texto em palavras animáveis (elementos filhos contam como uma palavra)
+function split(e) {
+  const out = [];
+  [...e.childNodes].forEach(n => {
+    if (n.nodeType === 3) {
+      const parts = n.textContent.split(/(\s+)/);
+      const frag = document.createDocumentFragment();
+      parts.forEach(p => {
+        if (!p) return;
+        if (/^\s+$/.test(p)) frag.appendChild(document.createTextNode(' '));
+        else { const s = document.createElement('span'); s.className = 'w'; s.textContent = p; frag.appendChild(s); out.push(s); }
+      });
+      n.replaceWith(frag);
+    } else if (n.nodeType === 1) {
+      if (n.tagName === 'BR') return;
+      n.classList.add('w'); out.push(n);
+    }
+  });
+  return out;
+}
+// entrada: subida + desfoque, curva expo.out (Herk/HyperFrames: chegadas rápidas que assentam)
+function show(e, t, o = {}) {
+  tl.fromTo(e, { autoAlpha: 0, y: o.y ?? 40, x: o.x ?? 0, scale: o.s ?? 1, filter: 'blur(14px)' },
+    { autoAlpha: 1, y: 0, x: 0, scale: 1, filter: 'blur(0px)', duration: o.d ?? .6, ease: o.ease ?? 'expo.out', ...IR }, t);
+  return e;
+}
+function hide(e, t, o = {}) {
+  tl.fromTo(e, { autoAlpha: 1, y: 0, filter: 'blur(0px)' },
+    { autoAlpha: 0, y: o.y ?? -30, filter: 'blur(12px)', duration: o.d ?? .32, ease: 'power3.in', ...IR }, t);
+  return e;
+}
+// tipografia cinética: palavra por palavra
+function kin(e, t, o = {}) {
+  e.style.opacity = 1; e.style.visibility = 'visible';
+  const ws = split(e);
+  tl.fromTo(ws, { autoAlpha: 0, yPercent: 70, rotate: o.rot ?? 4, filter: 'blur(10px)' },
+    { autoAlpha: 1, yPercent: 0, rotate: 0, filter: 'blur(0px)', duration: .6, ease: 'expo.out', stagger: o.st ?? .085, ...IR }, t);
+  return ws;
+}
+function kinOut(ws, t) {
+  tl.fromTo(ws, { autoAlpha: 1, y: 0, filter: 'blur(0px)' },
+    { autoAlpha: 0, y: -40, filter: 'blur(12px)', duration: .3, ease: 'power3.in', stagger: .02, ...IR }, t);
+}
+function count(e, from, to, t, d, f = v => fmt(Math.round(v))) {
+  const p = { v: from };
+  tl.fromTo(p, { v: from }, { v: to, duration: d, ease: 'power2.out', onUpdate: () => e.textContent = f(p.v), ...IR }, t);
+  e.textContent = f(from);
+}
+const set = (e, v, t) => tl.set(e, v, t);
+
+// cenas: contêiner com "câmera" que nunca para (empurrão lento ao longo da cena)
+const SC = [
+  [0, 'O investimento'], [18.2, '5.570 regras'], [45.1, 'Muitos atores'], [79.5, 'Como funciona hoje'],
+  [137.7, 'Quem paga a conta'], [183.7, 'A virada'], [194.1, 'Como o Licencia resolve'], [251.8, 'Quem ganha'], [274.9, 'Licencia'],
+];
+function scene(i) {
+  const [a] = SC[i]; const b = i < SC.length - 1 ? SC[i + 1][0] : T;
+  const el = $(`<div class="scene" id="s${i + 1}"><div class="cam"></div></div>`); scenesEl.appendChild(el);
+  const cam = el.querySelector('.cam');
+  tl.fromTo(cam, { scale: 1 }, { scale: 1.06, duration: b - a, ease: 'none', ...IR }, a);
+  return { el, cam, a, b, add: h => { const e = $(h); cam.appendChild(e); return e; }, q: s => el.querySelector(s), qa: s => [...el.querySelectorAll(s)] };
+}
+function src(sc, text, a, b) {
+  const e = sc.add(`<div class="src">${text}</div>`);
+  tl.fromTo(e, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ...IR }, a);
+  tl.fromTo(e, { autoAlpha: 1 }, { autoAlpha: 0, duration: .3, ...IR }, b);
+}
+
+// transição 1: chicote com rastro de luz (whip). Causa na tela: o rastro varre o quadro.
+const streak = document.getElementById('streak'); rest(streak, { autoAlpha: 0, x: -700 });
+function whip(sOut, sIn, t, dir = 1) {
+  tl.fromTo(sOut.el, { x: 0, autoAlpha: 1, filter: 'blur(0px)' }, { x: -340 * dir, autoAlpha: 0, filter: 'blur(22px)', duration: .26, ease: 'power3.in', ...IR }, t - .26);
+  tl.fromTo(sIn.el, { x: 340 * dir, autoAlpha: 0, filter: 'blur(22px)' }, { x: 0, autoAlpha: 1, filter: 'blur(0px)', duration: .5, ease: 'expo.out', ...IR }, t);
+  tl.fromTo(streak, { x: dir > 0 ? 2100 : -700, autoAlpha: 1 }, { x: dir > 0 ? -700 : 2100, autoAlpha: 1, duration: .42, ease: 'power2.inOut', ...IR }, t - .24);
+  tl.fromTo(streak, { autoAlpha: 1 }, { autoAlpha: 0, duration: .01, ...IR }, t + .2);
+}
+function cut(sOut, sIn, t) { // corte seco (usado onde outra transição carrega a mudança)
+  tl.set(sOut.el, { autoAlpha: 0 }, t); tl.set(sIn.el, { autoAlpha: 1, x: 0, filter: 'blur(0px)' }, t);
+}
+
+// ================= fundo, HUD e barra de progresso =================
+tl.fromTo('#floorO', { backgroundPosition: '0px 0px' }, { backgroundPosition: '0px 2400px', duration: 187, ease: 'none', ...IR }, 0);
+tl.fromTo('#floorL', { backgroundPosition: '0px 0px' }, { backgroundPosition: '0px 1400px', duration: T - 187, ease: 'none', ...IR }, 187);
+tl.fromTo('#floorL', { opacity: 0 }, { opacity: 1, duration: .6, ...IR }, 189.0);
+tl.fromTo('#floorO', { opacity: 1 }, { opacity: 0, duration: .6, ...IR }, 189.0);
+tl.fromTo('#grain', { backgroundPosition: '0px 0px' }, { backgroundPosition: '7919px 5381px', duration: T, ease: `steps(${Math.round(T * 15)})`, ...IR }, 0);
+tl.fromTo('#prog', { scaleX: 0 }, { scaleX: 1, duration: T, ease: 'none', ...IR }, 0);
+document.getElementById('hudLogo').innerHTML = `<div class="row" style="gap:14px">${symbolSVG({ size: 40 })}<span style="font-weight:600;font-size:28px;letter-spacing:-.035em">licencia</span></div>`;
+tl.fromTo('#hud', { autoAlpha: 0 }, { autoAlpha: 1, duration: .6, ...IR }, 1.2);
+tl.fromTo('#hud', { autoAlpha: 1 }, { autoAlpha: 0, duration: .5, ...IR }, 284.6);
+const hudLbl = document.getElementById('hudLbl');
+hudLbl.style.position = 'relative'; hudLbl.style.width = '700px'; hudLbl.style.height = '24px';
+SC.forEach(([a, name], i) => {
+  const e = $(`<span style="position:absolute;right:0;top:0;white-space:nowrap;opacity:${i ? 0 : 1}"><span style="color:${i >= 5 ? C.limao : C.alerta}">${String(i + 1).padStart(2, '0')}</span> / 09 · ${name}</span>`);
+  hudLbl.appendChild(e);
+  if (i) tl.fromTo(e, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .4, ease: 'expo.out', ...IR }, a);
+  if (i < SC.length - 1) tl.fromTo(e, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -14, duration: .2, ...IR }, SC[i + 1][0] - .2);
+});
+
+const S = SC.map((_, i) => scene(i));
+set(S[0].el, { autoAlpha: 1 }, 0);
+
+// ================= CENA 1 · O investimento (0–18,2) =================
+(() => { const s = S[0];
+  const a = s.add(`<div class="full"><div class="sm" style="margin-bottom:18px">Esta é a</div><div class="big">Construtora <span class="o">ABC</span></div></div>`);
+  const sm = a.querySelector('.sm'); show(sm, .15);
+  const w1 = kin(a.querySelector('.big'), .45); kinOut([sm, ...w1], 2.2);
+
+  // terreno → projeto → 240 apartamentos, com o prédio em linhas subindo à direita
+  const L = s.add(`<div class="abs" style="left:140px;top:250px;width:900px"></div>`);
+  const items = [['terreno', 2.6], ['projeto', 3.97], ['<span id="n240">0</span> apartamentos', 5.6]];
+  const rows = items.map(([txt, t]) => { const r = $(`<div class="row" style="margin-top:28px"><span style="width:62px;height:62px;border-radius:16px;background:var(--org);display:flex;align-items:center;justify-content:center;color:#111418">${I(IC.check, '#111418', 38)}</span><span class="mid">${txt}</span></div>`); L.appendChild(r); show(r, t, { x: -60, y: 0 }); return r; });
+  count(s.q('#n240'), 0, 240, 5.7, 1.6);
+  const B = s.add(`<div class="abs" style="left:1240px;top:180px;width:420px;height:680px"></div>`);
+  const fl = [];
+  for (let f = 0; f < 12; f++) { const e = $(`<div class="abs" style="left:0;top:${f * 52}px;width:420px;height:44px;border:2px solid #C9D0D8;border-radius:8px;display:flex;gap:9px;padding:8px 14px">${'<i style="flex:1;border-radius:3px;background:#C9D0D833"></i>'.repeat(6)}</div>`); B.appendChild(e); fl.unshift(e); }
+  fl.forEach((e, i) => show(e, 4.0 + i * .24, { y: 30, d: .45 }));
+  const gnd = s.add(`<div class="abs" style="left:1180px;top:812px;width:540px;height:6px;border-radius:3px;background:var(--org)"></div>`); show(gnd, 2.6, { y: 0 });
+  [L, B, gnd].forEach(e => hide(e, 8.0));
+
+  // dinheiro que já saiu do caixa
+  const m = s.add(`<div class="full"><div class="kick" style="margin-bottom:24px">Já saiu do caixa</div><div class="huge o" style="font-size:250px">R$ <span id="mv">0</span> mi</div><div class="sm" style="margin-top:30px">terreno + projeto + início do empreendimento</div></div>`);
+  show(m, 8.25, { s: 1.15, y: 0 }); count(s.q('#mv'), 0, 12.6, 8.4, 1.6, v => fmt(v, 1)); hide(m, 10.35);
+  src(s, 'Estimativa do grupo: 240 unidades × R$ 350 mil × 15% investido antes do alvará.', 8.6, 10.3);
+
+  const b = s.add(`<div class="full"><div class="mid">Mas, antes do primeiro tijolo,</div></div>`);
+  const wb = kin(b.firstChild, 10.55); kinOut(wb, 12.5);
+  const c = s.add(`<div class="full"><div class="big" style="font-size:190px">vem a <span class="o">licença.</span></div></div>`);
+  show(c, 12.7, { s: 1.35, y: 0, d: .5 }); hide(c, 13.9);
+
+  const d = s.add(`<div class="full"><div class="mid" style="margin-bottom:60px">Sem o alvará, <span class="o">nada começa</span>:</div>
+    <div class="row" style="gap:60px"><div class="chip" id="c1" style="position:relative;font-size:64px;padding:24px 56px">obra<i class="strike"></i></div><div class="chip" id="c2" style="position:relative;font-size:64px;padding:24px 56px">vendas<i class="strike"></i></div></div></div>`);
+  kin(d.firstElementChild, 14.0);
+  show(s.q('#c1'), 15.3, { s: .7, y: 0 }); show(s.q('#c2'), 16.9, { s: .7, y: 0 });
+  s.qa('.strike').forEach((e, i) => tl.fromTo(e, { scaleX: 0 }, { scaleX: 1, duration: .35, ease: 'power3.out', ...IR }, [15.9, 17.4][i]));
+})();
+whip(S[0], S[1], 18.2);
+
+// ================= CENA 2 · 5.570 regras (18,2–45,1) =================
+const BR = [[-60,5.2],[-51.6,4.2],[-50,1.8],[-48.5,-1],[-44,-2.5],[-41,-2.9],[-38.5,-3.7],[-35.2,-5.2],[-34.8,-7.5],[-35.3,-9.6],[-37,-11.3],[-38.9,-13],[-39,-17.5],[-40.8,-20.8],[-42,-22.9],[-44.6,-23.3],[-47.9,-25],[-48.6,-28.3],[-50,-30.5],[-53.4,-33.7],[-53.6,-31],[-57.6,-30.2],[-55.9,-28],[-53.7,-26.2],[-54.6,-25.5],[-55.4,-23.9],[-58,-20],[-57.6,-18],[-60.2,-16.3],[-60.2,-13.6],[-65.3,-11],[-69.6,-11],[-73.4,-9],[-72.9,-7.4],[-74,-7.3],[-70,-4],[-69.5,-1.1],[-70,1.5],[-67,2],[-64,4]];
+function inPoly(x, y, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if (((yi > y) != (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c; } return c; }
+let rs = 7; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+const DOTS = (() => { let best = null; for (let sp = .3; sp < .8; sp += .005) { const pts = []; for (let y = 5.3; y > -33.8; y -= sp) for (let x = -74; x < -34.8; x += sp) { const jx = x + (rnd() - .5) * sp * .6, jy = y + (rnd() - .5) * sp * .6; if (inPoly(jx, jy, BR)) pts.push([jx, jy]); } if (pts.length <= 5570) { best = pts; break; } }
+  while (best.length < 5570) best.push(best[Math.floor(rnd() * best.length)].map(v => v + (rnd() - .5) * .2));
+  best = best.slice(0, 5570); return best.map(p => ({ x: (p[0] + 74) / 39.2, y: (5.3 - p[1]) / 39.1, r: rnd(), h: rnd() })).sort((a, b) => a.r - b.r); })();
+function drawDots(cv, n, mode, k = 0) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
+  for (let j = 0; j < Math.min(n, 5570); j++) { const d = DOTS[j];
+    g.fillStyle = mode === 'caixa' ? (d.r < k ? C.limao : '#3A424C') : `hsl(${20 + d.h * 18},${55 + d.h * 40}%,${48 + d.h * 22}%)`;
+    g.beginPath(); g.arc(d.x * W, d.y * H, W * .0042, 0, 6.283); g.fill(); } }
+
+const CID = ['Anápolis','Goiânia','Aparecida','Valparaíso','Luziânia','Formosa','Rio Verde','Itumbiara','Catalão','Caldas Novas','Brasília','Uberlândia','Uberaba','Montes Claros','Juiz de Fora','Betim','Contagem','Campinas','Sorocaba','Santos','Ribeirão Preto','Bauru','Londrina','Maringá','Cascavel','Joinville','Blumenau','Chapecó','Caxias do Sul','Pelotas','Canoas','Vitória','Serra','Vila Velha','Niterói','Petrópolis','Volta Redonda','Salvador','Feira de Santana','Recife','Caruaru','Fortaleza','Juazeiro','Natal','Mossoró','João Pessoa','Maceió','Aracaju','Teresina','São Luís'];
+const WCOL = ['#3B6EA8','#2E7D5B','#8A4FB0','#B5552E','#2C8C99','#6B6B2E','#A8325E','#4A5BB5','#7A5230','#2F6F3E'];
+const winHTML = (c, i) => `<div class="win" data-layout-ignore><div class="tb" style="background:${WCOL[i % 10]}"><i></i><i></i><i></i>&nbsp;portal.${c.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')}.gov.br</div><div class="bd"><b>Prefeitura de ${c}</b><div class="f"></div><div class="f" style="width:70%"></div><div class="b" style="background:${WCOL[(i + 3) % 10]}"></div></div></div>`;
+
+(() => { const s = S[1], o = s.a;
+  const a = s.add(`<div class="full"><div class="big">Não existe um<br>caminho <span class="o">único.</span></div></div>`);
+  const wa = kin(a.firstChild, 18.85); kinOut(wa, 22.25);
+
+  const cv = s.add(`<canvas class="abs" width="760" height="760" style="left:1060px;top:170px;width:760px;height:760px"></canvas>`);
+  const dp = { n: 0 };
+  tl.fromTo(dp, { n: 0 }, { n: 5570, duration: 3.4, ease: 'power2.inOut', onUpdate: () => drawDots(cv, Math.floor(dp.n)), ...IR }, 22.6);
+  tl.set(cv, { autoAlpha: 1 }, 22.6); hide(cv, 31.0, { y: 0 });
+  const n = s.add(`<div class="abs" style="left:140px;top:250px"><div class="kick">O Brasil tem</div><div class="huge" id="n5570" style="margin-top:20px">0</div><div class="mid" style="margin-top:10px">municípios</div></div>`);
+  show(n, 22.6, { x: -60, y: 0 }); count(s.q('#n5570'), 0, 5570, 22.7, 2.4); hide(n, 31.0);
+  // cada um com a sua lei / checklist / jeito
+  const tags = [['a sua lei', 26.4], ['o seu checklist', 28.25], ['o seu jeito de analisar', 29.4]];
+  tags.forEach(([txt, t], i) => { const e = s.add(`<div class="abs mid o" style="left:140px;top:${770}px">${'cada um com ' === '' ? '' : ''}${txt}</div>`); show(e, t, { y: 50, d: .45 }); if (i < 2) hide(e, tags[i + 1][1] - .18, { y: -50, d: .2 }); else hide(e, 31.0); });
+
+  // 50 cidades → 50 regras → 50 sites
+  const f = s.add(`<div class="abs" style="left:140px;top:250px;z-index:3"><div class="kick">A ABC atua em</div><div class="huge o" style="margin-top:20px" id="n50">50</div></div>`);
+  show(f, 31.4, { s: 1.2, y: 0, x: -40 });
+  const labs = [['cidades', 31.5], ['regras para estudar', 34.2], ['sites diferentes', 38.7]];
+  labs.forEach(([txt, t], i) => { const e = s.add(`<div class="abs mid" style="left:140px;top:600px;z-index:3">${txt}</div>`); show(e, t, { y: 40, d: .45 }); hide(e, i < 2 ? labs[i + 1][1] - .2 : 44.3, { d: .2 }); });
+  count(s.q('#n50'), 0, 50, 31.5, .9);
+  hide(f, 44.3);
+  const W = s.add(`<div class="abs" style="left:0;top:0;width:1920px;height:1080px"></div>`);
+  CID.forEach((c, i) => { const e = $(winHTML(c, i)); W.appendChild(e);
+    const col = i % 10, row = Math.floor(i / 10);
+    const x = 730 + col * 100 + (row % 2) * 40 + (rnd() - .5) * 40, y = 80 + row * 175 + (rnd() - .5) * 40, r = (rnd() - .5) * 12;
+    gsap.set(e, { left: x, top: y });
+    tl.fromTo(e, { autoAlpha: 0, scale: .4, rotate: r * 3, x: 960 - x - 130, y: 540 - y - 80 },
+      { autoAlpha: 1, scale: .68, rotate: r, x: 0, y: 0, duration: .55, ease: 'expo.out', ...IR }, 36.4 + i * .07);
+  });
+  hide(W, 44.3, { y: 0 });
+  const ch = s.add(`<div class="abs row" style="left:140px;top:820px;z-index:3;gap:22px"><div class="chip">seu login</div><div class="chip">seus formulários</div><div class="chip">seu acompanhamento</div></div>`);
+  [...ch.children].forEach((e, i) => show(e, 41.2 + i * .9, { s: .6, y: 0, d: .4 })); hide(ch, 44.3);
+})();
+whip(S[1], S[2], 45.1);
+
+// ================= CENA 3 · Muitos atores (45,1–79,5) =================
+(() => { const s = S[2];
+  const ATORES = [
+   ['L','Incorporadora','incorp',49.1],['L','Projetistas','lapis',50.7],['L','Responsáveis técnicos','capacete',52.8],['L','Empresas contratadas','maleta',54.4],
+   ['R','Protocolo da prefeitura','carimbo',57.6],['R','Analistas de urbanismo','mapa',59.45],['R','Meio ambiente','folha',61.45],['R','Corpo de Bombeiros','fogo',63.5],['R','Água e energia','gota',65.0],['R','Patrimônio','coluna',67.6],['R','Trânsito','semaforo',68.9],
+   ['B','Cartório','pergaminho',71.8],['B','Banco','banco',72.4]];
+  let l = 0, r = 0, b = 0;
+  const pos = ATORES.map(a => a[0] == 'L' ? [150, 300 + l++ * 140] : a[0] == 'R' ? [1500, 235 + r++ * 96] : [640 + b++ * 380, 925]);
+  const sv = s.add(`<svg class="abs" width="1920" height="1080" style="left:0;top:0"></svg>`);
+  const hd = s.add(`<div class="abs" style="left:0;right:0;top:112px;text-align:center"><div class="mid" style="font-size:56px">O pedido não depende só da construtora.</div></div>`);
+  const wh = kin(hd.firstChild, 45.75); kinOut(wh, 56.4);
+  const cen = s.add(`<div class="abs card" style="left:810px;top:450px;width:300px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-color:var(--org)">${I(IC.predio, 'var(--org)', 64)}<b style="font-size:28px">Empreendimento ABC</b></div>`);
+  show(cen, 45.8, { s: .5, y: 0 });
+  const kl = s.add(`<div class="abs kick" style="left:150px;top:240px">De um lado</div>`); show(kl, 49.1, { x: -30, y: 0 });
+  const kr = s.add(`<div class="abs kick" style="left:1500px;top:196px">Do outro</div>`); show(kr, 56.8, { x: 30, y: 0 });
+  const nodes = [], lines = [];
+  ATORES.forEach((a, i) => { const [x, y] = pos[i];
+    const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    const cx = x + (a[0] == 'L' ? 270 : a[0] == 'R' ? 0 : 135), cy = y + (a[0] == 'B' ? 0 : 42);
+    Object.entries({ x1: 960, y1: 540, x2: cx, y2: cy, stroke: '#5B6472', 'stroke-width': 3, 'stroke-dasharray': 1400, 'stroke-dashoffset': 1400 }).forEach(([k, v]) => ln.setAttribute(k, v));
+    sv.appendChild(ln); lines.push(ln);
+    tl.fromTo(ln, { attr: { 'stroke-dashoffset': 1400 } }, { attr: { 'stroke-dashoffset': 0 }, duration: .6, ease: 'power2.out', ...IR }, a[3] - .1);
+    const n = s.add(`<div class="node card" style="left:${x}px;top:${y}px;height:${a[0] == 'R' ? 84 : 96}px">${I(IC[a[2]])}<span>${a[1]}</span><div class="sys abs" style="right:-14px;top:-14px;width:46px;height:36px;border-radius:8px;background:${WCOL[i % 10]};display:flex;align-items:center;justify-content:center;opacity:0">${I(IC.monitor, '#fff', 24)}</div></div>`);
+    nodes.push(n); show(n, a[3], { s: .6, y: 0, d: .45 });
+  });
+  // recuo de câmera + "dezenas de pessoas"
+  const t2 = s.add(`<div class="abs" style="left:0;right:0;top:112px;text-align:center"><div class="mid" style="font-size:56px">Dezenas de pessoas, <span class="o">um só empreendimento.</span></div></div>`);
+  const w2 = kin(t2.firstChild, 73.7);
+  kinOut(w2, 77.3);
+  const t3 = s.add(`<div class="abs" style="left:0;right:0;top:112px;text-align:center"><div class="mid o" style="font-size:56px">Cada uma no seu próprio sistema.</div></div>`);
+  kin(t3.firstChild, 77.5);
+  s.qa('.sys').forEach((e, i) => tl.fromTo(e, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .35, ease: 'back.out(2)', ...IR }, 77.6 + i * .05));
+  lines.forEach(ln => tl.fromTo(ln, { attr: { stroke: '#5B6472', 'stroke-dasharray': '1400 0' } }, { attr: { stroke: C.alerta, 'stroke-dasharray': '10 16' }, duration: .5, ...IR }, 77.6));
+})();
+whip(S[2], S[3], 79.5, -1);
+
+// ================= CENA 4 · Como funciona hoje (79,5–137,7) =================
+(() => { const s = S[3];
+  const q = s.add(`<div class="full"><div class="big">E como essa<br>informação <span class="o">circula?</span></div></div>`);
+  const wq = kin(q.firstChild, 80.15); kinOut(wq, 82.0);
+  // papel → PDF → ilegível
+  const doc = s.add(`<div class="abs" style="left:300px;top:250px;width:380px;height:500px;border-radius:20px;background:#F2F4F1;color:#111418;padding:40px;overflow:hidden">
+     <div style="font-weight:600;font-size:64px;position:relative;height:70px"><span id="dl1" class="abs">PAPEL</span><span id="dl2" class="abs" style="opacity:0">PDF</span></div>${[90, 70, 85, 60, 80, 50, 75].map(w => `<div style="height:16px;width:${w}%;border-radius:6px;background:#C9CFC7;margin-top:22px"></div>`).join('')}
+     <div class="abs" id="scan" style="left:0;right:0;height:6px;top:0;background:var(--org);box-shadow:0 0 30px var(--org);opacity:0"></div>
+     <div class="abs full" id="xx" style="background:rgba(17,20,24,.72);opacity:0;color:var(--org)">${I(IC.x, 'var(--org)', 160)}</div></div>`);
+  show(doc, 82.3, { s: .6, y: 0, d: .5 });
+  tl.fromTo(doc, { rotateY: 0, transformPerspective: 1200 }, { rotateY: 90, duration: .2, ease: 'power2.in', ...IR }, 83.1);
+  tl.set(s.q('#dl1'), { autoAlpha: 0 }, 83.3); tl.set(s.q('#dl2'), { autoAlpha: 1 }, 83.3);
+  tl.fromTo(doc, { rotateY: -90, transformPerspective: 1200 }, { rotateY: 0, duration: .35, ease: 'expo.out', ...IR }, 83.31);
+  const r1 = s.add(`<div class="abs" style="left:800px;top:330px;width:960px"><div class="mid">PDF = <span class="g">uma foto do papel.</span></div></div>`);
+  kin(r1.firstChild, 84.3);
+  const r2 = s.add(`<div class="abs" style="left:800px;top:520px;width:960px"><div class="mid o">Nenhum sistema consegue ler o que está ali dentro.</div></div>`);
+  kin(r2.firstChild, 87.2, { st: .06 });
+  rest(s.q('#scan'), { autoAlpha: 0, y: 0 });
+  tl.fromTo(s.q('#scan'), { y: 0, autoAlpha: 1 }, { y: 494, duration: 1.1, ease: 'power1.inOut', ...IR }, 87.2);
+  tl.fromTo(s.q('#scan'), { autoAlpha: 1 }, { autoAlpha: 0, duration: .1, ...IR }, 88.3);
+  tl.fromTo(s.q('#xx'), { autoAlpha: 0, scale: 1.4 }, { autoAlpha: 1, scale: 1, duration: .3, ease: 'expo.out', ...IR }, 88.35);
+  [doc, r1, r2].forEach(e => hide(e, 89.75));
+
+  // a fila de atores: cada um redigita
+  const FILA = [['Construtora', 'predio'], ['Protocolo', 'carimbo'], ['Urbanismo', 'mapa'], ['Meio ambiente', 'folha'], ['Bombeiros', 'fogo']];
+  const X = i => 190 + i * 330;
+  const line = s.add(`<div class="abs" style="left:280px;top:617px;width:1320px;height:4px;background:#2A313A"></div>`);
+  show(line, 90.0, { y: 0 });
+  const fn = FILA.map((f, i) => { const e = s.add(`<div class="abs" style="left:${X(i)}px;top:550px;width:180px;display:flex;flex-direction:column;align-items:center;gap:12px">
+     <div class="card" style="width:140px;height:140px;display:flex;align-items:center;justify-content:center">${I(IC[f[1]], '#fff', 64)}</div><div style="font-size:24px;font-weight:600">${f[0]}</div>
+     <div class="typ" style="display:flex;flex-direction:column;gap:7px;margin-top:4px">${[86, 116, 66].map(w => `<i style="display:block;height:10px;width:${w}px;border-radius:5px;background:#5B6472;transform-origin:0 50%;transform:scaleX(0)"></i>`).join('')}</div>
+     <div class="err abs" style="top:-22px;right:4px;width:54px;height:54px;border-radius:50%;background:var(--org);display:flex;align-items:center;justify-content:center;opacity:0">${I(IC.alerta, '#111418', 32)}</div></div>`);
+    show(e, 90.1 + i * .12, { y: 30, d: .45 }); return e; });
+  const tok = s.add(`<div class="abs" style="left:${X(0) + 35}px;top:378px;width:110px;height:140px;border-radius:14px;background:#F2F4F1;color:#111418;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">${I(IC.doc, '#111418', 52)}<b style="font-size:20px">PDF</b>
+     <div id="cert" class="abs chip" style="left:56px;top:-58px;font-size:20px;padding:8px 16px;white-space:nowrap;opacity:0"><span id="certl">certidão válida</span><span id="certv" style="display:none">certidão vencida</span></div></div>`);
+  show(tok, 90.3, { y: -40 });
+  const mv = (from, to, t, d = .7) => tl.fromTo(tok, { x: X(from) - X(0) }, { x: X(to) - X(0), duration: d, ease: 'power3.inOut', ...IR }, t);
+  // redigitação em cada nó
+  [90.6, 92.1, 93.6, 95.1, 96.6].forEach((t, i) => {
+    if (i > 0) mv(i - 1, i, t - .7, .6);
+    tl.fromTo(fn[i].querySelectorAll('.typ i'), { scaleX: 0 }, { scaleX: 1, duration: .45, stagger: .18, ease: 'power2.out', ...IR }, t);
+  });
+  [2, 4].forEach((i, k) => tl.fromTo(fn[i].querySelector('.err'), { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .35, ease: 'back.out(2.4)', ...IR }, [94.6, 97.6][k]));
+  const cap1 = s.add(`<div class="abs" style="left:140px;top:840px;width:1640px"><div class="sm" style="font-size:40px">Cada um confere o trabalho do anterior e <b style="color:#fff">digita de novo os mesmos dados.</b></div></div>`);
+  const wc1 = kin(cap1.firstChild, 90.6, { st: .05 }); kinOut(wc1, 97.9);
+  const cap2 = s.add(`<div class="abs" style="left:140px;top:820px;width:1640px"><div class="mid o" style="font-size:72px">Cada redigitação, uma nova chance de erro.</div></div>`);
+  const wc2 = kin(cap2.firstChild, 98.1); kinOut(wc2, 101.1);
+  // erros somem; a fila começa
+  fn.forEach((e, i) => { tl.fromTo(e.querySelectorAll('.typ i'), { scaleX: 1 }, { scaleX: 0, duration: .3, ...IR }, 101.0); if (i == 2 || i == 4) tl.fromTo(e.querySelector('.err'), { autoAlpha: 1 }, { autoAlpha: 0, duration: .2, ...IR }, 101.0); });
+  mv(4, 0, 100.8, .8);
+  const qh = s.add(`<div class="abs" style="left:140px;top:150px;width:1640px"><div class="big" style="font-size:110px">E o caminho é uma <span class="o">fila.</span></div></div>`);
+  const wq2 = kin(qh.firstChild, 101.4); kinOut(wq2, 113.7);
+  tl.fromTo(s.q('#cert'), { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, ...IR }, 102.0);
+  mv(0, 1, 103.6); mv(1, 2, 104.7);
+  const ex = s.add(`<div class="abs chip" style="left:${X(2) - 20}px;top:300px;background:var(--org);color:#111418;border:none;font-size:26px">volta: exigência</div>`);
+  show(ex, 105.4, { s: .6, y: 0, d: .35 }); hide(ex, 107.6);
+  mv(2, 1, 105.6, .9); mv(1, 2, 108.1); mv(2, 3, 109.3);
+  tl.fromTo(s.q('#cert'), { borderColor: '#262C34', color: '#F2F4F1' }, { borderColor: C.alerta, color: C.alerta, duration: .2, ...IR }, 110.6);
+  tl.set(s.q('#certl'), { display: 'none' }, 110.6); tl.set(s.q('#certv'), { display: 'inline' }, 110.6);
+  tl.fromTo(s.q('#cert'), { scale: 1 }, { scale: 1.25, duration: .18, yoyo: true, repeat: 1, ...IR }, 110.6);
+  mv(3, 1, 114.0 - 1.0, 1.0);
+  const cap3 = s.add(`<div class="abs" style="left:140px;top:840px;width:1640px"><div class="sm" style="font-size:40px">Uma certidão vence no meio do caminho, <b class="o">e ninguém percebe</b> até o pedido voltar outra vez.</div></div>`);
+  const wc3 = kin(cap3.firstChild, 110.7, { st: .05 }); kinOut(wc3, 113.7);
+  [line, tok, ...fn].forEach(e => hide(e, 113.75));
+
+  // números
+  const st1 = s.add(`<div class="abs" style="left:140px;top:190px;width:1640px"><div class="kick">Pesquisa do grupo · 2026</div>
+     <div class="huge o" style="font-size:250px;margin-top:20px">8 em cada 10</div><div class="mid" style="margin-top:16px;font-size:64px">construtoras tiveram de complementar o pedido</div>
+     <div class="row" style="margin-top:46px;gap:22px">${Array.from({ length: 10 }, (_, i) => `<div class="pp" style="width:120px;height:120px;border-radius:26px;background:#1B2027;display:flex;align-items:center;justify-content:center">${I(IC.predio, '#fff', 64)}</div>`).join('')}</div></div>`);
+  show(st1.children[0], 114.1); show(st1.children[1], 114.2, { s: 1.25, y: 0 }); kin(st1.children[2], 114.7, { st: .05 });
+  s.qa('.pp').forEach((e, i) => { show(e, 114.4 + i * .08, { s: .5, y: 0, d: .35 }); if (i < 8) tl.fromTo(e, { backgroundColor: '#1B2027' }, { backgroundColor: C.alerta, duration: .2, ...IR }, 116.0 + i * .22); });
+  hide(st1, 119.4);
+  src(s, 'Pesquisa com construtoras feita pelo grupo (2026).', 114.4, 119.3);
+
+  const st2 = s.add(`<div class="abs" style="left:140px;top:170px;width:1640px"><div class="kick">Banco Mundial</div>
+     <div class="row" style="gap:50px;align-items:flex-end;margin-top:10px"><div class="huge" style="font-size:380px" id="dd">0</div><div class="mid" style="font-size:64px;padding-bottom:40px">dias, em média,<br>para um alvará<br>de construção</div></div>
+     <div id="cal" style="margin-top:40px;width:1640px;height:44px;display:flex;gap:3px"></div></div>`);
+  const cal = st2.querySelector('#cal'); for (let i = 0; i < 338; i++) cal.appendChild($(`<i style="flex:1;border-radius:2px;background:#2A313A"></i>`));
+  show(st2, 119.6, { s: 1.1, y: 0 }); count(s.q('#dd'), 0, 338, 119.8, 3.4);
+  tl.fromTo([...cal.children], { backgroundColor: '#2A313A' }, { backgroundColor: C.alerta, duration: .05, stagger: 3.4 / 338, ...IR }, 119.8);
+  hide(st2, 125.8);
+  src(s, 'Banco Mundial, Doing Business (perfil Brasil): média nacional de 338 dias.', 119.8, 125.7);
+
+  const st3 = s.add(`<div class="abs" style="left:140px;top:210px;width:1640px"><div class="kick">E para prédios residenciais…</div>
+     <div style="margin-top:60px"><div class="sm" style="color:#fff">Prédio simples</div><div class="row"><div id="b1" style="height:70px;width:520px;border-radius:14px;background:#C9D0D8;transform-origin:0 50%"></div><div class="mid" id="v1" style="font-size:60px">≈ 1 ano</div></div></div>
+     <div style="margin-top:50px"><div class="sm" style="color:#fff">Empreendimento complexo</div><div class="row"><div id="b2" style="height:70px;width:1300px;border-radius:14px;background:var(--org);transform-origin:0 50%"></div><div class="mid o" id="v2" style="font-size:60px">2 a 3 anos</div></div></div></div>`);
+  show(st3, 126.0);
+  tl.fromTo(s.q('#b1'), { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: 'expo.out', ...IR }, 127.8);
+  show(s.q('#v1'), 128.4, { x: -20, y: 0 });
+  tl.fromTo(s.q('#b2'), { scaleX: 0 }, { scaleX: 1, duration: 1.6, ease: 'expo.out', ...IR }, 130.8);
+  show(s.q('#v2'), 131.8, { x: -20, y: 0 });
+  hide(st3, 134.5);
+  src(s, 'Secovi-SP: estimativa de mercado para incorporações residenciais.', 126.2, 134.4);
+  const fim = s.add(`<div class="full"><div class="big" style="font-size:120px">Tempo demais<br><span class="o">antes do primeiro tijolo.</span></div></div>`);
+  kin(fim.firstChild, 134.8);
+})();
+whip(S[3], S[4], 137.7);
+
+// ================= CENA 5 · Quem paga a conta (137,7–183,7) =================
+(() => { const s = S[4];
+  const h = s.add(`<div class="full"><div class="big">Quem paga<br><span class="o">essa conta?</span></div></div>`);
+  const wh = kin(h.firstChild, 137.95); kinOut(wh, 139.15);
+  const panel = (title, icon, top) => `<div class="row" style="gap:20px"><span style="width:76px;height:76px;border-radius:20px;background:#1B2027;border:2px solid var(--line);display:flex;align-items:center;justify-content:center">${I(IC[icon], '#fff', 44)}</span><span class="kick" style="font-size:28px">${title}</span></div>`;
+  const a = s.add(`<div class="abs" style="left:140px;top:220px;width:1640px">${panel('A construtora', 'predio')}
+     <div class="huge o" style="font-size:300px;margin-top:30px">R$ <span id="m126">0</span> mil</div><div class="mid" style="margin-top:10px">a cada mês de espera, <span class="g">com dinheiro parado</span></div></div>`);
+  show(a.children[0], 139.3, { x: -40, y: 0 }); show(a.children[1], 139.6, { s: 1.15, y: 0 }); count(s.q('#m126'), 0, 126, 139.7, 2.2); kin(a.children[2], 141.0, { st: .06 });
+  hide(a, 148.6);
+  src(s, 'Estimativa do grupo: 240 unid. × R$ 350 mil × 15% investido × 1% a.m.', 139.6, 148.5);
+  const b = s.add(`<div class="abs" style="left:140px;top:220px;width:1640px">${panel('A prefeitura', 'carimbo')}
+     <div class="mid" style="margin-top:50px;font-size:96px">Analistas <span class="o">refazendo</span><br>o mesmo trabalho.</div><div class="abs" id="pile" style="left:1300px;top:120px;width:260px;height:420px"></div></div>`);
+  show(b.children[0], 148.9, { x: -40, y: 0 }); kin(b.children[1], 149.2);
+  const pile = b.querySelector('#pile');
+  for (let i = 0; i < 10; i++) { const p = $(`<div class="abs" style="left:${(i % 2) * 16}px;bottom:${i * 36}px;width:230px;height:32px;border-radius:6px;background:#F2F4F1;transform:rotate(${(i % 3 - 1) * 3}deg)"></div>`); pile.appendChild(p); show(p, 149.6 + i * .28, { y: -120, d: .35, ease: 'power4.out' }); }
+  hide(b, 152.6);
+  const c = s.add(`<div class="abs" style="left:140px;top:220px;width:1640px">${panel('A família que compra', 'casa')}</div>`);
+  show(c, 152.9, { x: -40, y: 0 });
+  const c1 = s.add(`<div class="abs" style="left:140px;top:330px"><div class="huge o" style="font-size:300px">até <span id="p12">0</span>%</div><div class="mid" style="margin-top:10px">do preço do imóvel é burocracia</div></div>`);
+  show(c1.children[0], 155.6, { s: 1.2, y: 0 }); count(s.q('#p12'), 0, 12, 155.7, 1.0); kin(c1.children[1], 156.3, { st: .06 }); hide(c1, 159.6);
+  const c2 = s.add(`<div class="abs" style="left:140px;top:330px;width:1640px"><div class="row" style="gap:40px;align-items:baseline"><span class="mid g" style="font-size:96px">R$ 350 mil</span><span class="mid" style="font-size:96px">→</span><span class="huge o" style="font-size:220px">R$ <span id="p42">0</span> mil</span></div>
+     <div class="sm" id="pl" style="margin-top:30px">pagos em <b style="color:#fff">30 anos</b> de financiamento</div><div id="parc" style="display:grid;grid-template-columns:repeat(40,1fr);gap:4px;margin-top:22px;width:1640px"></div>
+     <div class="mid" id="pn" style="margin-top:36px;font-size:60px">por uma ineficiência <span class="o">que não é dela.</span></div></div>`);
+  show(c2.children[0], 159.9, { y: 30 }); count(s.q('#p42'), 0, 42, 160.0, 1.2);
+  const parc = s.q('#parc'); for (let i = 0; i < 360; i++) parc.appendChild($(`<i style="height:12px;border-radius:2px;background:#2A313A"></i>`));
+  show(s.q('#pl'), 164.2); show(parc, 164.2, { y: 0 });
+  tl.fromTo([...parc.children], { backgroundColor: '#2A313A' }, { backgroundColor: C.alerta, duration: .04, stagger: 3.2 / 360, ...IR }, 164.4);
+  kin(s.q('#pn'), 168.0, { st: .06 });
+  [c, c2].forEach(e => hide(e, 170.6));
+  src(s, 'CBIC, "O custo da burocracia no imóvel": até 12% do preço final.', 155.6, 170.5);
+  // CBIC: 60 → 32 meses (barra que encolhe)
+  const d = s.add(`<div class="abs" style="left:140px;top:200px;width:1640px"><div class="kick">CBIC · prazo de entrega de um imóvel</div>
+     <div class="row" style="gap:40px;margin-top:40px;align-items:flex-end"><div class="huge" style="font-size:340px" id="mm">60</div><div class="mid" style="padding-bottom:40px;font-size:72px">meses</div></div>
+     <div style="position:relative;margin-top:30px;height:90px;width:1500px"><div class="abs" id="g60" style="left:0;top:0;height:90px;width:1500px;border-radius:16px;border:3px dashed #5B6472;opacity:0"></div><div class="abs" id="bar" style="left:0;top:0;height:90px;width:1500px;border-radius:16px;background:var(--org);transform-origin:0 50%"></div></div>
+     <div class="mid l" id="met" style="margin-top:40px">Quase a metade.</div></div>`);
+  show(d.children[0], 171.0); show(d.children[1], 173.4, { y: 0, s: 1.1 });
+  tl.fromTo(s.q('#bar'), { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: 'expo.out', ...IR }, 173.5);
+  tl.fromTo(s.q('#g60'), { autoAlpha: 0 }, { autoAlpha: 1, duration: .2, ...IR }, 176.2);
+  tl.fromTo(s.q('#bar'), { scaleX: 1, backgroundColor: C.alerta }, { scaleX: 32 / 60, backgroundColor: C.limao, duration: 1.6, ease: 'power3.inOut', ...IR }, 176.2);
+  count(s.q('#mm'), 60, 32, 176.2, 1.6);
+  tl.fromTo(s.q('#mm'), { color: '#F2F4F1' }, { color: C.limao, duration: 1.6, ...IR }, 176.2);
+  kin(s.q('#met'), 180.9);
+  src(s, 'CBIC, estudo "O custo da burocracia no imóvel": de 60 para 32 meses com aprovações mais curtas.', 173.5, 183.4);
+})();
+// transição 2: inundação de cor (laranja → limão). Causa: o processo antigo dá lugar ao novo.
+cut(S[4], S[5], 183.7);
+tl.fromTo(S[4].el, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: .92, duration: .35, ease: 'power3.in', ...IR }, 183.35);
+
+// ================= CENA 6 · A virada (183,7–194,1) =================
+(() => { const s = S[5];
+  const old = s.add(`<div class="abs" style="left:0;top:0;width:1920px;height:1080px"></div>`);
+  ['1985', '1994', '2003', '2012', '2026'].forEach((y, i) => { const e = $(`<div class="abs card" style="left:${190 + i * 320}px;top:${400 + (i % 2) * 90}px;width:260px;height:180px;padding:24px;transform:rotate(${i % 2 ? 3 : -4}deg)"><div style="font-weight:600;font-size:46px;color:#7E8894">${y}</div><div class="sm" style="font-size:22px">protocolo · fila · carimbo</div></div>`); old.appendChild(e); show(e, 183.9 + i * .3, { y: 40, d: .45 }); });
+  const t1 = s.add(`<div class="abs" style="left:0;right:0;top:200px;text-align:center"><div class="mid">Esse processo funciona assim <span class="g">há décadas.</span></div></div>`);
+  const w1 = kin(t1.firstChild, 183.9); kinOut(w1, 187.1);
+  tl.fromTo(old.children, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: 120, rotate: i => (i % 2 ? 1 : -1) * (12 + i * 4), duration: .45, ease: 'power3.in', stagger: .05, ...IR }, 187.1);
+  const t2 = s.add(`<div class="full"><div class="big" style="font-size:112px">A tecnologia de hoje permite<br><span class="l">repensá-lo do zero.</span></div></div>`);
+  const w2 = kin(t2.firstChild, 187.4, { st: .07 }); kinOut(w2, 188.75);
+  // inundação limão
+  const flood = document.getElementById('flood');
+  tl.fromTo(flood, { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)', duration: .45, ease: 'expo.in', ...IR }, 188.6);
+  tl.fromTo(flood, { clipPath: 'circle(75% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: .6, ease: 'expo.out', ...IR }, 189.2);
+  // símbolo se monta célula a célula, o check acende
+  const sym = s.add(`<div class="abs" style="left:610px;top:340px;width:400px;height:400px">${symbolSVG({ size: 400 })}</div>`);
+  const cells = [...sym.querySelectorAll('rect')];
+  const on = new Set(BRAND.checkCells.map(([r, c]) => `${r},${c}`));
+  cells.forEach((r, i) => tl.fromTo(r, { autoAlpha: 0, scale: .2, transformOrigin: '50% 50%' }, { autoAlpha: 1, scale: 1, duration: .4, ease: 'back.out(2)', ...IR }, 189.35 + i * .06));
+  BRAND.checkCells.forEach(([r, c], k) => { const el = cells.find(e => e.dataset.cell === `${r},${c}`);
+    tl.fromTo(el, { fill: '#1B2027' }, { fill: C.limao, duration: .15, ...IR }, 190.1 + k * .35); });
+  tl.set(cells.filter(e => on.has(e.dataset.cell)), { fill: '#1B2027' }, 189.3);
+  const wm = s.add(`<div class="abs" style="left:1060px;top:420px">${wordmarkHTML({ size: 170 })}</div>`);
+  show(wm, 191.8, { x: -60, y: 0, d: .7 });
+  tl.fromTo(sym, { scale: 1.12 }, { scale: 1, duration: .5, ease: 'expo.out', ...IR }, 191.8);
+  const t3 = s.add(`<div class="abs" style="left:0;right:0;top:820px;text-align:center"><div class="sm" style="font-size:44px">É isso que o <b style="color:#fff">Licencia</b> faz.</div></div>`);
+  kin(t3.firstChild, 192.35);
+})();
+whip(S[5], S[6], 194.1);
+
+// ================= CENA 7 · Como resolve (194,1–251,8) =================
+(() => { const s = S[6];
+  const head = (n, title, a, b) => { const e = s.add(`<div class="abs row" style="left:140px;top:140px;gap:34px;align-items:center"><div style="font-weight:600;font-size:150px;line-height:.8;color:transparent;-webkit-text-stroke:3px var(--lime)">${n}</div><div><div class="kick l">${['Primeiro', 'Segundo', 'Terceiro', 'Do início ao fim'][+n - 1] || ''}</div><div class="mid" style="font-size:60px;margin-top:8px">${title}</div></div></div>`);
+    show(e, a, { x: -50, y: 0 }); if (b) hide(e, b); return e; };
+  head('1', 'Uma plataforma única.', 194.2, 202.9);
+  // 50 janelas convergem para uma
+  const W = s.add(`<div class="abs" style="left:0;top:0;width:1920px;height:1080px"></div>`);
+  CID.forEach((c, i) => { const e = $(winHTML(c, i)); W.appendChild(e);
+    const col = i % 10, row = Math.floor(i / 10), x = 90 + col * 176, y = 330 + row * 140;
+    gsap.set(e, { left: x, top: y, scale: .7 });
+    tl.fromTo(e, { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, ...IR }, 194.3 + i * .01);
+    tl.fromTo(e, { x: 0, y: 0, rotate: 0 }, { x: 830 - x, y: 560 - y, rotate: (i % 7 - 3) * 2, duration: 1.0, ease: 'power4.in', ...IR }, 195.6 + (i % 10) * .025);
+    tl.fromTo(e, { autoAlpha: 1 }, { autoAlpha: 0, duration: .1, ...IR }, 196.65);
+  });
+  const OBRAS = [['Residencial Ipê', 'Brasília', 'Em análise · Urbanismo', 'l'], ['Torre Jardins', 'Goiânia', 'Exigência · prazo 5 dias', 'o'], ['Vila Cerrado', 'Anápolis', 'Alvará emitido', 'l'], ['Solar do Lago', 'Valparaíso', 'Bombeiros + Meio ambiente', 'w'], ['Parque das Águas', 'Campinas', 'Protocolado', 'w'], ['Mirante Sul', 'Londrina', 'Checklist completo', 'l']];
+  const dash = s.add(`<div class="abs" style="left:560px;top:290px;width:800px;border-radius:22px;background:#F2F4F1;color:#111418;padding:26px 30px;box-shadow:0 30px 80px #000c">
+     <div class="row" style="justify-content:space-between"><div class="row" style="gap:12px">${symbolSVG({ size: 34, fg: '#111418', accent: C.limaoClaro })}<b style="font-size:24px">Minhas obras · Construtora ABC</b></div><span style="font-family:'Geist Mono';font-size:16px;color:#5B6472">50 cidades</span></div>
+     ${OBRAS.map(o => `<div class="ob" style="margin-top:12px;background:#fff;border-radius:14px;padding:12px 18px;display:flex;align-items:center;gap:16px;font-size:20px"><i style="width:16px;height:16px;border-radius:50%;background:${o[3] == 'l' ? C.limaoClaro : o[3] == 'o' ? C.alerta : '#5B6472'}"></i><div><b>${o[0]}</b> · ${o[1]}<br><span style="color:#5B6472;font-size:17px">${o[2]}</span></div></div>`).join('')}</div>`);
+  show(dash, 196.6, { s: .4, y: 0, d: .6 });
+  dash.querySelectorAll('.ob').forEach((e, i) => show(e, 197.2 + i * .22, { x: 40, y: 0, d: .4 }));
+  const t1 = s.add(`<div class="abs" style="left:140px;top:930px;width:1640px"><div class="sm" style="font-size:34px">Os municípios aderem. A ABC acompanha <b style="color:#fff">todas as obras, em todas as cidades</b>, num só lugar.</div></div>`);
+  kin(t1.firstChild, 197.5, { st: .04 });
+  [dash, t1].forEach(e => hide(e, 202.9));
+
+  head('2', 'Um fluxo que conhece as regras, e que todos enxergam.', 203.2, 222.1);
+  const HUB = [['Responsáveis técnicos', 'capacete', [140, 330]], ['Construtora', 'predio', [140, 520]], ['Meio ambiente', 'folha', [140, 710]], ['Analistas', 'mapa', [1510, 330]], ['Cartório', 'pergaminho', [1510, 520]], ['Bombeiros', 'fogo', [1510, 710]]];
+  const hsv = s.add(`<svg class="abs" width="1920" height="1080" style="left:0;top:0"></svg>`);
+  const pd = s.add(`<div class="abs card" style="left:790px;top:440px;width:340px;height:190px;border-color:var(--lime);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">${I(IC.doc, 'var(--lime)', 56)}<b style="font-size:24px">Pedido · Residencial Ipê</b><span style="font-size:18px;color:#8C96A3">checklist de Brasília aplicado</span></div>`);
+  show(pd, 203.6, { s: .5, y: 0 });
+  const hub = HUB.map((a, i) => { const n = s.add(`<div class="node card" style="left:${a[2][0]}px;top:${a[2][1]}px">${I(IC[a[1]])}<span>${a[0]}</span></div>`); show(n, 204.6 + i * .3, { s: .6, y: 0, d: .45 });
+    const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    const x2 = a[2][0] < 900 ? a[2][0] + 270 : a[2][0], y2 = a[2][1] + 48;
+    Object.entries({ x1: 960, y1: 535, x2, y2, stroke: C.limao, 'stroke-width': 4, 'stroke-dasharray': 1400, 'stroke-dashoffset': 1400 }).forEach(([k, v]) => ln.setAttribute(k, v));
+    hsv.appendChild(ln); tl.fromTo(ln, { attr: { 'stroke-dashoffset': 1400 } }, { attr: { 'stroke-dashoffset': 0 }, duration: .7, ease: 'power2.out', ...IR }, 209.1 + i * .1);
+    return n; });
+  const t2 = s.add(`<div class="abs" style="left:140px;top:880px;width:1640px"><div class="sm">Todos acessam <b class="l">os mesmos documentos, ao mesmo tempo.</b></div></div>`);
+  kin(t2.firstChild, 209.3, { st: .05 });
+  [pd, hsv, t2, ...hub].forEach(e => hide(e, 215.3));
+  // fila vira trilhas paralelas
+  const lanes = s.add(`<div class="abs" style="left:140px;top:380px;width:1640px"><div class="kick l">Em paralelo</div></div>`);
+  show(lanes, 215.6, { y: 0 });
+  [['Urbanismo', 0], ['Meio ambiente', .15], ['Bombeiros', .3]].forEach(([n, dl], i) => { const r = $(`<div class="row" style="margin-top:28px"><div style="width:300px;font-size:36px;font-weight:600">${n}</div><div style="flex:1;height:34px;border-radius:17px;background:#20262D;overflow:hidden"><div class="lf" style="height:100%;width:100%;background:var(--lime);border-radius:17px;transform-origin:0 50%;transform:scaleX(0)"></div></div><div style="width:60px;height:60px;border-radius:16px;background:var(--lime);display:flex;align-items:center;justify-content:center;opacity:0" class="lk">${I(IC.check, '#111418', 38)}</div></div>`);
+    lanes.appendChild(r); show(r, 215.8 + i * .15, { x: -40, y: 0 });
+    tl.fromTo(r.querySelector('.lf'), { scaleX: 0 }, { scaleX: 1, duration: 3.4, ease: 'power2.inOut', ...IR }, 216.6 + dl);
+    tl.fromTo(r.querySelector('.lk'), { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .35, ease: 'back.out(2.4)', ...IR }, 220.0 + dl); });
+  const t3 = s.add(`<div class="abs" style="left:140px;top:880px;width:1640px"><div class="sm">O que pode ser analisado em paralelo <b class="l">é analisado em paralelo.</b></div></div>`);
+  kin(t3.firstChild, 216.0, { st: .05 });
+  [lanes, t3].forEach(e => hide(e, 222.1));
+
+  head('3', 'O documento nasce digital.', 222.4, 245.6);
+  const pdf = s.add(`<div class="abs" style="left:140px;top:340px;width:400px;height:500px;border-radius:20px;background:#F2F4F1;color:#111418;padding:36px;transform:rotate(-3deg)"><div style="font-weight:600;font-size:54px">PDF</div>${[90, 70, 85, 60, 80, 50].map(w => `<div style="height:16px;width:${w}%;border-radius:6px;background:#C9CFC7;margin-top:22px"></div>`).join('')}<div class="sm" style="color:#5B6472;font-size:22px;margin-top:30px">foto do papel</div></div>`);
+  show(pdf, 222.7, { x: -60, y: 0 });
+  tl.fromTo(pdf, { filter: 'grayscale(0) blur(0px)', autoAlpha: 1, x: 0 }, { filter: 'grayscale(1) blur(3px)', autoAlpha: .3, x: -40, duration: 1, ...IR }, 225.3);
+  const ROWS = [['Área construída', '12.480 m²'], ['Pavimentos', '12'], ['Unidades', '240'], ['ART / RRT', 'válida'], ['Recuo frontal', '5,0 m · art. 42'], ['Certidão de IPTU', 'vence em 5 dias']];
+  const tab = s.add(`<div class="abs card" style="left:660px;top:320px;width:1120px;padding:30px 40px;border-color:var(--lime);overflow:hidden"><div class="kick l">Dados estruturados</div>
+     ${ROWS.map((r, i) => `<div class="tr" style="display:flex;align-items:center;gap:14px;margin-top:18px;font-size:28px"><span style="width:330px;color:#8C96A3">${r[0]}</span><b style="flex:1">${r[1]}</b><span class="tk" style="width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:${i == 5 ? C.alerta : C.limao};opacity:0">${I(i == 5 ? IC.alerta : IC.check, '#111418', 28)}</span></div>`).join('')}
+     <div class="abs" id="scan2" style="left:0;right:0;top:0;height:5px;background:var(--lime);box-shadow:0 0 30px var(--lime);opacity:0"></div></div>`);
+  show(tab, 224.9, { x: 80, y: 0 });
+  tab.querySelectorAll('.tr').forEach((e, i) => show(e, 225.4 + i * .18, { x: 30, y: 0, d: .4 }));
+  rest(s.q('#scan2'), { autoAlpha: 0, y: 0 });
+  tl.fromTo(s.q('#scan2'), { y: 0, autoAlpha: 1 }, { y: 470, duration: 4.4, ease: 'none', ...IR }, 230.6);
+  tl.fromTo(s.q('#scan2'), { autoAlpha: 1 }, { autoAlpha: 0, duration: .2, ...IR }, 235.0);
+  tab.querySelectorAll('.tk').forEach((e, i) => tl.fromTo(e, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .3, ease: 'back.out(2.4)', ...IR }, 231.1 + i * .7));
+  const ia = s.add(`<div class="abs chip" style="left:660px;top:850px;border-color:var(--lime)"><span class="l">IA</span>confere em tempo real, antes que o erro vire exigência</div>`);
+  show(ia, 231.5, { y: 30 }); hide(ia, 238.4);
+  const api = s.add(`<div class="abs chip" style="left:660px;top:850px;border-color:var(--lime)">${I(IC.api, 'var(--lime)', 32)}registrada uma vez · conversa com o ERP da construtora</div>`);
+  show(api, 238.7, { y: 30 });
+  const rd = s.add(`<div class="abs row" style="left:660px;top:940px;gap:18px"></div>`);
+  [['Urbanismo', 'mapa'], ['Bombeiros', 'fogo'], ['Cartório', 'pergaminho']].forEach((a, i) => { const c = $(`<div class="chip" style="font-size:24px;padding:10px 20px">${I(IC[a[1]], '#fff', 28)}${a[0]} <span class="l">lê o mesmo dado</span></div>`); rd.appendChild(c); show(c, 240.5 + i * .6, { s: .6, y: 0, d: .4 }); });
+  [pdf, tab, api, rd].forEach(e => hide(e, 245.6));
+
+  head('4', 'Todos sabem onde está, com quem e o que vence.', 245.9);
+  const STEPS = ['Protocolo', 'Análise', 'Bombeiros', 'Alvará'];
+  const trk = s.add(`<div class="abs" style="left:140px;top:430px;width:1640px;display:flex;align-items:flex-start"></div>`);
+  STEPS.forEach((n, i) => { const st = $(`<div style="flex:1;display:flex;flex-direction:column;align-items:flex-start;position:relative">
+       ${i < 3 ? `<div class="ln" style="position:absolute;left:80px;right:0;top:38px;height:6px;border-radius:3px;background:#2A313A"><i style="display:block;height:100%;width:100%;background:var(--lime);transform-origin:0 50%;transform:scaleX(0)"></i></div>` : ''}
+       <div class="dt" style="width:80px;height:80px;border-radius:50%;border:5px solid #3A424C;display:flex;align-items:center;justify-content:center"></div><div class="mid" style="font-size:40px;margin-top:22px">${n}</div></div>`);
+    trk.appendChild(st); show(st, 246.1 + i * .15, { y: 30 });
+    const dt = st.querySelector('.dt');
+    if (i < 2) { dt.innerHTML = `<span style="opacity:0;display:flex">${I(IC.check, '#111418', 44)}</span>`;
+      tl.fromTo(dt, { backgroundColor: 'rgba(0,0,0,0)', borderColor: '#3A424C' }, { backgroundColor: C.limao, borderColor: C.limao, duration: .25, ...IR }, 246.8 + i * .7);
+      tl.fromTo(dt.firstChild, { autoAlpha: 0, scale: .3 }, { autoAlpha: 1, scale: 1, duration: .3, ease: 'back.out(2)', ...IR }, 246.85 + i * .7);
+      tl.fromTo(st.querySelector('.ln i'), { scaleX: 0 }, { scaleX: 1, duration: .6, ease: 'power2.inOut', ...IR }, 247.1 + i * .7); }
+    else if (i == 2) { dt.innerHTML = `<i style="width:30px;height:30px;border-radius:50%;background:var(--lime);opacity:0"></i>`;
+      tl.fromTo(dt, { borderColor: '#3A424C' }, { borderColor: C.limao, duration: .25, ...IR }, 248.2);
+      tl.fromTo(dt.firstChild, { autoAlpha: 0, scale: .2 }, { autoAlpha: 1, scale: 1, duration: .4, ease: 'back.out(2)', ...IR }, 248.2);
+      tl.fromTo(dt.firstChild, { scale: 1 }, { scale: 1.4, duration: .5, yoyo: true, repeat: 5, ease: 'sine.inOut', ...IR }, 248.7); } });
+  const al1 = s.add(`<div class="abs chip" style="left:140px;top:720px;font-size:30px">${I(IC.pergaminho, '#fff', 32)}Com: <b class="l">Bombeiros · analista responsável</b></div>`);
+  const al2 = s.add(`<div class="abs chip" style="left:140px;top:820px;font-size:30px;border-color:var(--org)">${I(IC.alerta, 'var(--org)', 32)}Vence a seguir: <b class="o">certidão de IPTU, em 5 dias</b></div>`);
+  show(al1, 248.7, { x: -40, y: 0 }); show(al2, 249.5, { x: -40, y: 0 });
+})();
+whip(S[6], S[7], 251.8);
+
+// ================= CENA 8 · Quem ganha / CAIXA (251,8–274,9) =================
+(() => { const s = S[7];
+  const g1 = s.add(`<div class="abs" style="left:140px;top:200px;width:1640px"><div class="kick l">Para a prefeitura</div><div class="huge l" style="font-size:280px;margin-top:20px">gratuito.</div><div class="mid" style="margin-top:14px">E a decisão <span class="g">continua sendo dela.</span></div></div>`);
+  show(g1.children[0], 252.4, { x: -40, y: 0 }); show(g1.children[1], 252.6, { s: 1.2, y: 0 }); kin(g1.children[2], 254.3);
+  hide(g1, 257.0);
+  const g2 = s.add(`<div class="abs" style="left:140px;top:220px;width:1640px"><div class="kick l">Para a construtora</div>
+     <div style="margin-top:60px"><div class="sm" style="color:#fff">1 mês de obra parada</div><div class="row"><div id="x1" style="height:84px;width:1250px;border-radius:16px;background:var(--org);transform-origin:0 50%"></div><div class="mid o" id="x1v" style="font-size:52px">R$ 126 mil</div></div></div>
+     <div style="margin-top:50px"><div class="sm" style="color:#fff">1 ano de assinatura Licencia</div><div class="row"><div id="x2" style="height:84px;width:${Math.round(1250 * 18 / 126)}px;border-radius:16px;background:var(--lime);transform-origin:0 50%"></div><div class="mid l" id="x2v" style="font-size:52px">menos que um único mês parado</div></div></div></div>`);
+  show(g2.children[0], 257.2, { x: -40, y: 0 });
+  show(g2.children[1], 257.4); show(g2.children[2], 257.6);
+  tl.fromTo(s.q('#x1'), { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'expo.out', ...IR }, 258.2); show(s.q('#x1v'), 258.9, { x: -20, y: 0 });
+  tl.fromTo(s.q('#x2'), { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: 'expo.out', ...IR }, 260.2); show(s.q('#x2v'), 260.8, { x: -20, y: 0 });
+  hide(g2, 263.6);
+  src(s, 'Estimativa do grupo: custo de um mês de obra parada × assinatura anual proposta.', 258.2, 263.5);
+  const cv = s.add(`<canvas class="abs" width="760" height="760" style="left:1040px;top:180px;width:760px;height:760px"></canvas>`);
+  const k = { v: 0 };
+  drawDots(cv, 5570, 'caixa', 0);
+  tl.fromTo(cv, { autoAlpha: 0, scale: .9 }, { autoAlpha: 1, scale: 1, duration: .8, ease: 'expo.out', ...IR }, 264.0);
+  tl.fromTo(k, { v: 0 }, { v: 1, duration: 6.5, ease: 'power1.inOut', onUpdate: () => drawDots(cv, 5570, 'caixa', k.v), ...IR }, 266.3);
+  const cx = s.add(`<div class="abs" style="left:140px;top:300px;width:900px"><div class="kick l">Por que a CAIXA</div><div class="mid" style="font-size:96px;margin-top:24px">Uma iniciativa <span class="l">CAIXA.</span></div>
+     <div class="sm" style="margin-top:30px;font-size:42px">O maior financiador da habitação no país, <b style="color:#fff">presente em todo o território.</b></div>
+     <div class="mid l" style="margin-top:40px;font-size:60px">Muitas cidades. Rápido.</div></div>`);
+  show(cx.children[0], 264.0, { x: -40, y: 0 }); kin(cx.children[1], 264.2); kin(cx.children[2], 266.2, { st: .05 }); kin(cx.children[3], 271.0);
+})();
+whip(S[7], S[8], 274.9);
+
+// ================= CENA 9 · Fecho (274,9–293,16) =================
+(() => { const s = S[8];
+  const L = s.add(`<div class="abs" style="left:140px;top:260px;width:1000px"></div>`);
+  [['Menos idas e voltas.', 275.4], ['Menos dias de espera.', 277.3], ['A obra começa <span class="l">mais cedo.</span>', 279.8]].forEach(([t, at]) => { const e = $(`<div class="mid" style="font-size:96px;margin-top:20px">${t}</div>`); L.appendChild(e); kin(e, at); });
+  const B = s.add(`<div class="abs" style="left:1300px;top:180px;width:420px;height:680px"></div>`);
+  const fl = [];
+  for (let f = 0; f < 12; f++) { const e = $(`<div class="abs" style="left:0;top:${f * 52}px;width:420px;height:44px;border-radius:8px;background:${f == 0 ? C.limao : '#C9D0D8'};display:flex;gap:9px;padding:8px 14px">${'<i style="flex:1;border-radius:3px;background:#111418aa"></i>'.repeat(6)}</div>`); B.appendChild(e); fl.unshift(e); }
+  fl.forEach((e, i) => show(e, 280.0 + i * .28, { y: 40, d: .4, ease: 'power4.out' }));
+  const gnd = s.add(`<div class="abs" style="left:1240px;top:812px;width:540px;height:6px;border-radius:3px;background:var(--lime)"></div>`); show(gnd, 279.9, { y: 0 });
+  [L, B, gnd].forEach(e => hide(e, 284.75));
+  const end = s.add(`<div class="full"><div class="row" style="gap:56px"><div id="esym">${symbolSVG({ size: 260 })}</div><div id="ewm">${wordmarkHTML({ size: 190 })}</div></div>
+     <div class="mid" id="e1" style="margin-top:80px;font-size:56px">Antes do primeiro tijolo, vem a licença.</div><div class="mid l" id="e2" style="margin-top:18px;font-size:56px">A gente quer que ela chegue antes.</div></div>`);
+  show(s.q('#esym'), 285.1, { s: .6, y: 0, d: .7 }); show(s.q('#ewm'), 285.35, { x: -50, y: 0, d: .7 });
+  kin(s.q('#e1'), 286.9, { st: .06 }); kin(s.q('#e2'), 290.15, { st: .06 });
+  tl.fromTo('#root', { opacity: 1 }, { opacity: 0, duration: .5, ...IR }, 292.6);
+})();
+
+tl.to({}, { duration: T }, 0); // a linha do tempo ocupa o vídeo inteiro
+window.__timelines = window.__timelines || {};
+window.__timelines['main'] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

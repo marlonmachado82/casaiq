@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../fonts/fonts2.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,sans-serif;background:#ECEEF1;color:#1b2430;padding:40px;width:1600px}
+h1{font-size:30px;font-weight:800;margin-bottom:6px;letter-spacing:-.01em}
+.sub{color:#5b6573;font-size:15px;margin-bottom:28px}
+.card{background:#fff;border-radius:18px;padding:24px 28px;margin-bottom:22px;display:grid;grid-template-columns:290px 1fr;gap:26px;align-items:center}
+.meta .num{font-size:13px;font-weight:600;color:#8a94a3;letter-spacing:.12em}
+.meta h2{font-size:23px;font-weight:800;margin:4px 0 8px}
+.meta p{font-size:13.5px;line-height:1.45;color:#3e4856}
+.meta .says{margin-top:8px;font-size:13px;color:#3e4856}
+.meta .says b{color:#1b2430}
+.meta .font{margin-top:10px;font-size:12px;color:#8a94a3}
+.sw{display:flex;gap:6px;margin-top:10px}
+.sw span{width:34px;height:22px;border-radius:6px;border:1px solid #0001}
+.row{display:flex;gap:14px}
+.panel{border-radius:14px;display:flex;align-items:center;justify-content:center;padding:26px 24px;min-height:190px}
+.p1{flex:1.35}.p2{flex:1.1}.p3{flex:.75;gap:18px;background:#F5F6F8}
+.lock{display:flex;align-items:center;gap:16px}
+.lock svg{width:84px;height:84px;flex:none}
+.name{line-height:1;white-space:nowrap}
+.ini{font-family:Inter;font-weight:500;font-size:12.5px;margin-top:8px;opacity:.75;letter-spacing:.02em}
+.ini b{font-weight:800;opacity:1}
+.app{width:100px;height:100px;border-radius:24px;display:flex;align-items:center;justify-content:center}
+.app svg{width:66px;height:66px}
+.small{display:flex;flex-direction:column;gap:10px;align-items:center}
+.dot{position:relative;display:inline-block}
+.dot i{position:absolute;left:50%;transform:translateX(-50%);top:.03em;width:.2em;height:.2em;border-radius:50%;background:var(--a1)}
+</style></head><body>
+<h1>licencia — novos conceitos de marca · rodada 2</h1>
+<div class="sub">Seis caminhos diferentes, cada um com símbolo, tipografia e paleta próprios. Por linha: versão principal · versão invertida · ícone de app e teste em 48 / 32 / 20 px.</div>
+<div id="cards"></div>
+<script>
+const SYM={
+// 1 Convergência: muitos caminhos viram um
+conv:(c)=>`<svg viewBox="0 0 100 100"><g fill="none" stroke-linecap="round" stroke-width="10">
+<path d="M12 22 C42 22 46 50 70 50" stroke="${c.fg}"/><path d="M12 78 C42 78 46 50 70 50" stroke="${c.fg}"/><path d="M12 50 L70 50" stroke="${c.fg}" opacity=".55"/></g>
+<circle cx="78" cy="50" r="13" fill="${c.a1}"/></svg>`,
+// 2 Selo: anel de pontos (municípios) + check
+selo:(c)=>{let d='';for(let i=0;i<40;i++){const a=i/40*2*Math.PI;d+=`<circle cx="${50+43*Math.cos(a)}" cy="${50+43*Math.sin(a)}" r="2.6" fill="${c.a1}"/>`}
+ return `<svg viewBox="0 0 100 100">${d}<circle cx="50" cy="50" r="33" fill="${c.fg}"/><path d="M36 51 L46 61 L65 40" fill="none" stroke="${c.bg}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`},
+// 3 Dados: grade 3x3 com um check em pixels
+grid:(c)=>{const on=['1,0','2,1','1,2','0,2'];let r='';for(let y=0;y<3;y++)for(let x=0;x<3;x++){const k=`${y},${x}`;r+=`<rect x="${8+x*29}" y="${8+y*29}" width="26" height="26" rx="6" fill="${on.includes(k)?c.a1:c.fg}" ${on.includes(k)?'':'opacity=".18"'}/>`}return `<svg viewBox="0 0 100 100">${r}</svg>`},
+// 4 Progresso: anel de status + ponto
+ring:(c)=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="${c.fg}" stroke-opacity=".18" stroke-width="13"/>
+<path d="M50 16 A34 34 0 1 1 20.6 67" fill="none" stroke="${c.fg}" stroke-width="13" stroke-linecap="round"/><circle cx="20.6" cy="67" r="10" fill="${c.a1}"/></svg>`,
+// 5 Obra liberada: prédios crescendo + check
+build:(c)=>`<svg viewBox="6 30 88 62"><rect x="10" y="58" width="20" height="30" rx="3" fill="${c.fg}"/><rect x="36" y="44" width="20" height="44" rx="3" fill="${c.fg}"/><rect x="62" y="56" width="20" height="32" rx="3" fill="${c.fg}" opacity=".0"/>
+<path d="M60 56 L70 66 L90 38" fill="none" stroke="${c.a1}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="10" y="88" width="80" height="0" fill="${c.fg}"/></svg>`,
+// 6 Documento que nasce digital
+doc:(c)=>`<svg viewBox="0 0 100 100"><path d="M22 10 H60 L80 30 V84 a6 6 0 0 1 -6 6 H22 a6 6 0 0 1 -6 -6 V16 a6 6 0 0 1 6 -6Z" fill="${c.fg}"/>
+<path d="M60 10 V26 a4 4 0 0 0 4 4 H80Z" fill="${c.a1}"/>
+<rect x="28" y="44" width="10" height="7" rx="2" fill="${c.bg}"/><rect x="42" y="44" width="24" height="7" rx="2" fill="${c.bg}" opacity=".55"/>
+<rect x="28" y="58" width="10" height="7" rx="2" fill="${c.bg}"/><rect x="42" y="58" width="18" height="7" rx="2" fill="${c.bg}" opacity=".55"/>
+<rect x="28" y="72" width="10" height="7" rx="2" fill="${c.a1}"/><rect x="42" y="72" width="24" height="7" rx="2" fill="${c.bg}" opacity=".55"/></svg>`,
+};
+const V=[
+ {k:'conv',n:'Convergência',d:'Três caminhos (as 50 prefeituras, os vários portais, os muitos atores) que se unem num só ponto. Símbolo abstrato e moderno, estilo fintech.',says:'plataforma única, tudo num lugar',
+  font:'Space Grotesk Bold',css:"font-family:'Space Grotesk';font-weight:700;font-size:64px;letter-spacing:-.04em",txt:'licencia',
+  A:{bg:'#0B1B33',fg:'#FFFFFF',a1:'#3DDC97'},B:{bg:'#F3F6FA',fg:'#0B1B33',a1:'#1FB57A'},sw:['#0B1B33','#3DDC97','#2F6BFF','#F3F6FA']},
+ {k:'selo',n:'Selo',d:'Um selo de aprovação moderno: o anel de pontos representa os municípios conectados; o centro é o "aprovado". Serifada contemporânea para passar confiança institucional.',says:'confiança, aprovação, presença nacional',
+  font:'Fraunces SemiBold',css:"font-family:Fraunces;font-weight:600;font-size:66px;letter-spacing:-.02em",txt:'Licencia',
+  A:{bg:'#F4EDE1',fg:'#0F3D2E',a1:'#C8743A'},B:{bg:'#0F3D2E',fg:'#F4EDE1',a1:'#E3A15F'},sw:['#0F3D2E','#C8743A','#F4EDE1','#1B1B1B']},
+ {k:'grid',n:'Dado estruturado',d:'Uma grade de dados em que algumas células acendem e formam o check: o documento que nasce digital e é conferido por software. Visual tech, limpo.',says:'documento digital, IA, precisão',
+  font:'Lexend SemiBold',css:"font-family:Lexend;font-weight:600;font-size:62px;letter-spacing:-.03em",txt:'licencia',
+  A:{bg:'#111418',fg:'#FFFFFF',a1:'#C6F432'},B:{bg:'#F2F4F1',fg:'#111418',a1:'#7DB000'},sw:['#111418','#C6F432','#F2F4F1','#5B6472']},
+ {k:'ring',n:'Andamento',d:'Um anel de progresso: o processo deixa de ser caixa-preta e todo mundo vê em que ponto está. Formas arredondadas e cores vivas, tom amigável de produto digital.',says:'transparência, "onde está meu processo"',
+  font:'Fredoka SemiBold',css:"font-family:Fredoka;font-weight:600;font-size:70px;letter-spacing:-.01em",txt:'dots',
+  A:{bg:'#F1EFFF',fg:'#3E2BD6',a1:'#FF6A4D'},B:{bg:'#3E2BD6',fg:'#FFFFFF',a1:'#FF8A70'},sw:['#3E2BD6','#FF6A4D','#F1EFFF','#1C1740']},
+ {k:'build',n:'Obra liberada',d:'Prédios que sobem e um check que completa o horizonte: o momento em que a obra é liberada. Caixa-alta larga, forte e com presença de marca do setor.',says:'obra começando, setor da construção',
+  font:'Unbounded Bold',css:"font-family:Unbounded;font-weight:700;font-size:44px;letter-spacing:.01em",txt:'LICENCIA',
+  A:{bg:'#1C1C1E',fg:'#FFFFFF',a1:'#FF5A1F'},B:{bg:'#F1ECE4',fg:'#1C1C1E',a1:'#E4480F'},sw:['#1C1C1E','#FF5A1F','#F1ECE4','#8C8579']},
+ {k:'doc',n:'Documento vivo',d:'Um documento com linhas de dados, onde a última linha já está validada. Combinado a uma itálica editorial, foge do visual genérico de "app".',says:'documentação organizada e sofisticada',
+  font:'Instrument Serif Italic',css:"font-family:'Instrument Serif';font-style:italic;font-weight:400;font-size:84px;letter-spacing:-.01em",txt:'Licencia',
+  A:{bg:'#EAF4FB',fg:'#14213D',a1:'#2BB3E8'},B:{bg:'#14213D',fg:'#FFFFFF',a1:'#4CC9F0'},sw:['#14213D','#2BB3E8','#EAF4FB','#FCA311']},
+];
+const word=(v,c)=>{const t=v.txt==='dots'?`l<span class="dot">ı<i></i></span>cenc<span class="dot">ı<i></i></span>a`:v.txt;
+ return `<div><div class="name" style="${v.css};color:${c.fg};--a1:${c.a1}">${t}</div><div class="ini" style="color:${c.fg};text-align:${v.k==='build'?'left':'right'}">uma iniciativa <b>CAIXA</b></div></div>`};
+const lock=(v,c)=>`<div class="panel ${'p'}" style="background:${c.bg}"><div class="lock">${SYM[v.k](c)}${word(v,c)}</div></div>`;
+const sized=(s,n)=>s.replace('<svg',`<svg width="${n}" height="${n}"`);
+document.getElementById('cards').innerHTML=V.map((v,i)=>`
+<div class="card"><div class="meta"><div class="num">CONCEITO ${i+1}</div><h2>${v.n}</h2><p>${v.d}</p><div class="says"><b>Comunica:</b> ${v.says}</div>
+<div class="sw">${v.sw.map(s=>`<span style="background:${s}"></span>`).join('')}</div><div class="font">Tipografia: ${v.font}</div></div>
+<div class="row">${lock(v,v.A).replace('panel p','panel p1')}${lock(v,v.B).replace('panel p','panel p2')}
+<div class="panel p3"><div class="app" style="background:${v.A.bg}">${SYM[v.k](v.A)}</div><div class="small">${[48,32,20].map(n=>sized(SYM[v.k](v.B.bg.startsWith('#F')||v.B.bg.startsWith('#E')?v.B:v.A),n)).join('')}</div></div>
+</div></div>`).join('');
+</script></body></html>
