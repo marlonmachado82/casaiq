@@ -14,3 +14,11 @@ Marca escolhida: **conceito 3a · Dado estruturado** (grade 3×3 com check aceso
 
 Este material não contém dados internos da CAIXA; números de mercado vêm de fontes públicas
 (Banco Mundial, CBIC, Secovi-SP) e da pesquisa do próprio grupo.
+
+## Vídeo
+```bash
+cd licencia/video
+node preview.js /tmp/prev 6 40 120   # quadros de prévia em segundos escolhidos
+node render.js licencia_video.mp4 30 # vídeo completo 1080p com a narração
+```
+`timing.js` guarda as marcas de cena extraídas das pausas da narração. Para trocar a marca, edite só `marca/brand.js` e renderize de novo.
